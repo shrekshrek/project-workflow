@@ -7,6 +7,12 @@ description: "Plan the behavior and acceptance of one feature, including changes
 
 Canonical action for understanding a proposed change and preparing only the durable record it needs.
 
+Before each step, propose one result, what it affects, how you will check it and what the user will see.
+Order steps by their dependencies and risks. Start with a result that helps the user judge the approach,
+and explain what they can decide from it. End the turn with this proposal. Wait for the user's explicit
+agreement to this step before writing files, running a trial or implementing. The initial request sets
+the goal. Agreement to a business rule settles that choice only.
+
 ## Use When
 
 Use when a requested implementation needs tracked acceptance, cross-session handoff, current-truth
@@ -18,8 +24,7 @@ handoff, current-truth synchronization or material risk protection is needed. Re
 
 A change to durable behavior already declared in `docs/specs/` needs a traceable record and eventual
 current-truth synchronization. This does not require additional files or a document-size category.
-The action owns discovery and record preparation, not production implementation. Returning from it preserves
-the enclosing request and its existing authorization.
+The action owns discovery and record preparation, not production implementation. Implementation follows the confirmed step.
 
 These anchors calibrate that judgment; match the reason, not the surface resemblance:
 
@@ -100,9 +105,7 @@ packages or replacement lane labels. Match documentation to decision and coordin
 to actual risk.
 
 - `PREVIEW`: an assessment or discussion request creates no project files and changes no implementation.
-- `APPLY`: an explicit record-creation or implementation request permits necessary record work within its
-  accepted boundary. Automatic skill invocation is not write authorization. A request only to record a
-  decision does not authorize coding. A separately approved temporary trial follows its own narrow scope.
+- `APPLY`: create or update records within the confirmed step. A request only to record a decision does not authorize coding.
 
 Default new record: `docs/specs/changes/<NNN>-<slug>/spec.md`, and only that file. Do not precreate any
 attachment, evidence directory, domain document or index that has no content yet. Use the bundled [feature materializer](../../scripts/materialize-feature-artifact.cjs) with `--target`, `--number` and `--slug`; it creates only spec.md and preserves no-clobber,
@@ -131,33 +134,10 @@ own acceptance or delivery status; `READY`, the delivery receipt, status writes 
 endpoint and lifecycle outputs, so do not restate them as checklist items. Archived directories remain history
 and do not participate in active execution. The canonical delivery receipt location is owned by `feature-done`.
 
-Before implementation, give the execution preview in the conversation, including when no feature record
-is needed. Explain what already works, which flows you will reuse or change, and how you will check
-the result. A sentence can suffice for a routine change. For consequential automatic behavior, explain
-who or what decides and what happens if it fails.
-
-Use a concrete case to show what would change. For choices affecting data, permissions or later work,
-pick a case that tests the design assumption. Trace who acts on which data, who else is affected and
-what happens if the assumption is wrong. Explain your recommendation and settle open tradeoffs with
-the user. If an assumption could change the plan, suggest the smallest check that would test it
-and explain what the result would help the user decide.
-Use a diagram when helpful. Check the agreed case at the first stage where it can run.
-
-In the preview, say what you will do in this step and what the user will see. Use an intermediate result
-as a stage boundary when seeing it could change whether or how the user wants to proceed. Order the
-stages by dependency and risk, and say what the user will see at each.
-Recommend the earliest result where the user’s feedback can guide later work,
-explain which decision it would inform, and wait for the user to agree on where to stop before implementing.
-For a small change this can be the finished result.
-When the user asks to hear the approach first, use read-only inspection as needed and end the turn
-with the proposed approach, even if the request also describes the deliverable. Wait for the user's
-explicit agreement to the approach and its material effects before creating files or implementing it.
-If the approach leaves a choice open that materially affects how people use the feature, how their data
-is handled, or what this step delivers, explain your recommendation and its effect. Wait for the user to
-decide before implementing that choice. Permission to start covers work only up to the agreed checkpoint.
-Routine implementation and tests within it can proceed together. If the user explicitly asks you to continue through
-several outcomes to a named result, report progress along the way and stop at that result.
-If material effects emerge sooner, follow [Implementation Scope Stop](#implementation-scope-stop).
+Use read-only inspection to ground the proposal. For data, permissions or automatic behavior, trace one
+concrete case: who acts on which data, who else is affected and what happens on failure. Explain what
+already works, what will change and what remains uncertain. If a check would resolve an uncertainty,
+say what its result would help the user decide. Use a diagram when helpful.
 
 Explain which checks help choose the approach, which guide implementation and which verify delivery.
 Do not require every planned check before coding. For a materially long, paid, external, opaque,
@@ -167,10 +147,6 @@ high-volume or restart-costly run, give a short execution envelope before starti
 - Known units/calls/rounds, estimated duration and uncertainty, and any external cost or permission.
 - How progress can be observed, partial-result persistence, and what failure or restart would lose or repeat.
 - When to stop, and the smallest useful canary or sample alternative.
-
-Fast local checks need no such ceremony. An accepted envelope covers ordinary work inside the current useful
-slice; it does not suppress informative handoffs or the feedback and stop boundaries in
-[Implementation Scope Stop](#implementation-scope-stop).
 
 ## Document updates and context
 
@@ -202,29 +178,22 @@ Do not split files or impose a length limit merely to hide accumulated content. 
 
 ## Implementation Scope Stop
 
-Discovery continues during implementation. A task split, implementation-order change, necessary test or
-coherent internal refactoring that preserves the accepted behavior can proceed without approval or a
-formal revision. Record only details useful to later work. Do not require all tasks to be known upfront.
+Within the confirmed step, handle implementation details, related tests and ordinary repairs together. Record only details useful to later work. Do not require all tasks to be known upfront.
 
-Stop the affected implementation before deepening rework when evidence reveals infeasibility, a materially
-better direction, an undeclared outcome/contract, ownership, authorization, data disposition, operating cost,
-migration, release boundary, or changed acceptance. Explain the finding, consequences and recommended options;
-ask the smallest useful question. Safe authorized investigation can continue. Existing code never justifies
-absorbing scope or making the user accept it.
+If new evidence changes the agreed step or its effects, pause the affected work. Explain what changed
+and propose a revised step for agreement.
 
 After confirmation, use [`spec-revise`](spec-revise.md) when the change revises an accepted record. Update
 a draft in place. For work without a record, reassess the [record criteria](#use-when) against the new scope.
 Preserve unaffected decisions and evidence. A correction permits work within the current authorized
-step only. At a checkpoint, wait for the user's decision on the next step. An
-independent outcome becomes a successor/child only if the user wants it; do not automatically create a backlog.
+step only. An independent outcome becomes a successor/child only if the user wants it; do not automatically create a backlog.
 A failed test with unchanged requirements calls for implementation repair, not changed expectations.
 
-Group work by outcomes the user can judge. Within one outcome, carry the code, tests, documentation
-and routine repairs through together, respecting agreed project checkpoints. During a long run, report
-observable milestones, delays or blockers that affect the user's choices. If exact progress is unavailable,
+During a long run, report observable milestones, delays or blockers that affect the user's choices.
+If exact progress is unavailable,
 say so up front and explain what stopping would lose. Use only counts or milestones you can verify.
 
-Show the agreed result on a representative case with the evidence. Explain any gap from the agreed
+After each step, show the result and evidence using a representative case. Explain any gap from the agreed
 behavior and its effect. If work remains, say what it would change, how you would check it and what
 the user would see next. End the turn there, even when checks pass.
 Start the proposed next step only when the user agrees to it. An acknowledgment of the result,

@@ -137,12 +137,10 @@ Follow the prerequisites and applicability in [Review Layers](#review-layers), t
 [reviewer execution contract](../reviewers/README.md#reviewer-execution-contract). Finish implementation and non-receipt
 artifact edits first. Reviewers and this action are read-only outside endpoint-owned receipt/status writes.
 A non-READY verdict reports its blockers and `Next` routes, then ends this gate. A review-only request stops
-at the verdict. For a current authorized implementation or delivery request, a `direct-repair` blocker may
-continue outside the gate as one focused repair slice after that report; other routes keep their decision and
-permission boundaries. Rerun only the affected closure within that repair slice, then hand off the blocker,
-fix, changed evidence and remaining risk. Before a fresh endpoint run, apply
-[feature-init's feedback and stop boundaries](feature-init.md#implementation-scope-stop), including
-non-converging repair/verification. Each run creates a fresh snapshot, reuses only unchanged same-task L1 evidence, and reruns affected checks
+at the verdict. For a `direct-repair` blocker, propose a focused repair and its affected checks. After
+the user confirms that step, complete it outside the gate and report its result before proposing a fresh gate run.
+Follow [feature-init's step handoff](feature-init.md#implementation-scope-stop).
+Each run creates a fresh snapshot, reuses only unchanged same-task L1 evidence, and reruns affected checks
 and applicable reviews; reference valid evidence instead of restating the plan or copying failed receipts.
 
 Treat the accepted feature artifact as the requirements baseline; handle later material decisions through
@@ -219,10 +217,7 @@ When the user needs to operate the result to assess it, include the shortest use
 example with its expected result. Otherwise a clear explanation of the change is sufficient. Do not invent
 access or claim an unperformed user test.
 Report the verdict, evidence summary, material limitations and receipt link. Include blockers and
-their next actions when present. For READY, report archive pending if acceptance ends the request.
-When the request includes immediate closure, pass the receipt to archive and give one final handoff
-with the observed archive outcome and receipt location. If closure stops, report the READY delivery
-and the specific pending archive work.
+their next actions when present. For READY, report archive pending. When closure is requested, propose archiving the reviewed feature as the next step.
 
 ## Verdict
 
@@ -232,10 +227,9 @@ and the specific pending archive work.
   the owner-supplied review package is incomplete, reviewed inputs drift after dispatch, or applicable required
   reviewer-dispatch/execution evidence is missing in a way that prevents a reliable verdict.
 
-`READY` means the implementation passes checks against the feature artifact; a request to finish or deliver stops
-here with archive pending. When [closure authorization](feature-archive.md#closure-authorization) is established,
-continue to explicit-candidate `feature-archive` without asking again. Periodic sweep
-remains available. Record `update pending` in the receipt and merge it during archive.
+Archive the explicit candidate after the user confirms that step under
+[closure authorization](feature-archive.md#closure-authorization). Record `update pending` in the receipt
+and merge it during archive. Periodic sweep remains available.
 
 ## Gate Health
 
