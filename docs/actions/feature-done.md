@@ -216,8 +216,8 @@ Start with the actual change against the accepted approach, including material d
 When the user needs to operate the result to assess it, include the shortest useful entry point or usage
 example with its expected result. Otherwise a clear explanation of the change is sufficient. Do not invent
 access or claim an unperformed user test.
-Report the verdict, evidence summary, material limitations and receipt link. Include blockers and
-their next actions when present. For READY, report archive pending. When closure is requested, propose archiving the reviewed feature as the next step.
+Report the verdict, evidence summary, material limitations and receipt link. Report any blockers and next actions.
+Keep any approval request specific to the next step. For READY, report archive pending. When closure is requested, propose archiving the reviewed feature as the next step.
 
 ## Verdict
 
