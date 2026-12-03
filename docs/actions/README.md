@@ -32,8 +32,7 @@ The normal feature lifecycle owns product/application architecture work:
 
 - At planning, architecture-shaped work stays in `feature-init` and conditionally reads
   [`architecture-design`](../architecture-design.md); ordinary work skips it.
-- During implementation, `feature-init` owns scope-stop behavior: ordinary details continue, while a material
-  direction concern pauses affected or dependent work.
+- During implementation, follow the [confirmed step and handoff](feature-init.md#implementation-scope-stop).
 - At delivery, `feature-done` compares the actual change with the accepted boundary and L2/L3 apply their
   existing convention/spec contracts.
 
@@ -50,7 +49,7 @@ Single authoritative home for rules that several actions need. Action specs and 
 - **Feature directory resolution**: a feature lives in `docs/specs/changes/<NNN>-<slug>/`. Resolve an explicit slug/number/path to its matching active directory. For an empty or `current` argument, reuse the feature unambiguously selected in the current conversation; otherwise use the sole active candidate. Ask when the selection is missing or ambiguous. Exclude `archive/`. An action's explicit sweep mode selects a candidate set instead of one feature.
 - **NNN numbering**: three digits, one global sequence shared by the active tree and `archive/`; next number = max across both + 1 (zero-padded, `001` when empty). Archived numbers are never reused.
 - **Skill resources**: follow the entry’s links to the shared docs, templates and scripts in `project-init/resources/`. Resolve project files against the target repository. If a required bundled file is missing, report an incomplete installation.
-- **Project planning gaps**: During onboarding or feature discovery, check known project specs, accepted ADRs and any relevant Blueprint decision when a shared rule is unclear. If multiple features would otherwise guess at the same rule, name the open decision, affected features and what Blueprint could clarify. Recommend bounded planning with `plan-project` and use the user's authorization before starting it. Once decided, reference the owning document and resume the affected work.
+- **Project planning gaps**: During onboarding or feature discovery, check known project specs, accepted ADRs and any relevant Blueprint decision when a shared rule is unclear. If multiple features would otherwise guess at the same rule, name the open decision, affected features and what Blueprint could clarify. Recommend bounded planning with `plan-project` and use the user's authorization before starting it. Once decided, reference the owning document and propose the next step under the [feature workflow](feature-init.md#implementation-scope-stop).
 - **Declarable surface**: a new persistent state, API, role, workflow, management surface, queue, runtime component, contract, migration, authorization rule, release boundary, or durable responsibility boundary. Internal structure that preserves the accepted behavior — a new class, helper, module split or refactor with no new external or durable consequence — is not a declarable surface and follows ordinary implementation rules. Each action applies its own rule to this population: planning requires a current need and affected actor, owner or consumer; delivery requires prior declaration; revision treats an undeclared surface as a scope delta.
 - **Verification escalation**: a matrix, E2E and a repository-wide/release suite are independent escalation options, never a package. Use only the necessary type at its narrowest useful scope, and only when cheaper evidence cannot prove a distinct remaining risk or a project/release requirement selects it. Record presence, size, file count and step count are not escalation reasons.
 

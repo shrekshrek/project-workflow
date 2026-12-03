@@ -58,22 +58,16 @@ requirePatterns("docs/actions/feature-init.md", [
   ["single record default", /Default new record:[\s\S]*\/spec\.md`, and only that file[\s\S]*Do not precreate any\s+attachment/],
   ["optional useful attachment", /Split supporting content[\s\S]*materially helps reading or handoff[\s\S]*explicit\s+request for a separate handoff document qualifies/i],
   ["single active accepted record", /active feature uses `spec\.md` as its accepted record[\s\S]*Archived directories remain history/i],
-  ["requested approach preview ends the turn", /asks to hear the approach first[^.]*read-only inspection[^.]*end the turn/i],
-  ["agreement before implementation", /wait for the user's\s+explicit agreement to the approach and its material effects before creating files or implementing/i],
-  ["preview identifies the work and visible result", /preview[^.]*what you will do in this step[^.]*what the user will see/i],
-  ["stage boundaries follow user decisions and stages follow dependency and risk", /intermediate result as a stage boundary[^.]*could change whether or how the user wants to proceed\.\s+Order the stages by dependency and risk[^.]*what the user will see at each/i],
-  ["first handoff identifies the decision and waits for agreement", /recommend the earliest result where[^.]*feedback can guide later work[^.]*which decision it would inform[^.]*wait for the user to agree on where to stop before implementing/i],
-  ["permission to start ends at the stated checkpoint", /permission to start[^.]*only up to (?:the|that) (?:agreed )?checkpoint/i],
+  ["proposal covers the work, impact, checks and result", /Before each step[^.]*what it affects[^.]*how you will check it[^.]*what the user will see/i],
+  ["agreement is specific to this step", /End the turn with this proposal\. Wait for the user's explicit\s+agreement to this step before writing files, running a trial or implementing[\s\S]*Agreement to a business rule settles that choice only/i],
   ["long-run execution envelope", /materially long, paid, external, opaque[\s\S]*execution envelope[\s\S]*partial-result persistence[\s\S]*canary or sample alternative/i],
-  ["accepted envelope preserves useful handoffs", /accepted envelope covers ordinary work[\s\S]*does not suppress informative handoffs/i],
   ["batched context-preserving updates", /Answer the current question first[\s\S]*Batch writeback[\s\S]*exclusions, unresolved questions, permission limits/i],
   ["in-place record maintenance", /without[\s\S]*reconstructing revision history[\s\S]*Update affected sections in place[\s\S]*failures and evidence applicability/i],
   ["no bookkeeping context reset", /Do not[\s\S]*clear the session merely because a document changed/i],
-  ["ordinary discoveries proceed", /Discovery continues during implementation[\s\S]*can proceed without approval/i],
-  ["affected work stops for material discovery", /Stop the affected implementation[\s\S]*authorization, data disposition, operating cost[\s\S]*ask the smallest useful question/i],
+  ["ordinary work within one step", /Within the confirmed step, handle implementation details, related tests and ordinary repairs together/i],
+  ["changed step requires agreement", /new evidence changes the agreed step or its effects[^.]*pause the affected work[\s\S]*propose a revised step for agreement/i],
   ["local revision stays within the current step", /After confirmation[\s\S]*spec-revise[\s\S]*draft in place[\s\S]*record criteria[\s\S]*within the current authorized\s+step only/i],
-  ["conversation preview exposes decisions", /execution preview in the conversation[\s\S]*who or what decides[\s\S]*what happens if it fails/i],
-  ["explicit continuous execution has a named endpoint", /explicitly asks you to continue through\s+several outcomes to a named result[\s\S]*stop at that result/i],
+  ["concrete example exposes effects", /who acts on which data, who else is affected and what happens on failure/i],
   ["next step needs a user decision", /end the turn[^.]*even when checks pass\.\s+start the (?:proposed )?next step only when the user agrees\b/i],
   ["acknowledgment preserves the pause", /acknowledg(?:ment|ement)[^.]*leaves the work paused/i],
   ["repair convergence handoff", /cycling without converging[\s\S]*recommended next[\s\S]*wait for the user's decision/i],
@@ -85,7 +79,7 @@ requirePatterns("docs/actions/feature-init.md", [
   ["decision closure before drafting", /Normalize accepted material decisions and explicit supersessions before drafting/i],
 ]);
 requirePatterns("docs/actions/feature-done.md", [
-  ["repair reentry uses canonical feedback", /Before a fresh endpoint run, apply[\s\S]*feature-init's feedback and stop boundaries/],
+  ["repair reentry uses canonical feedback", /After\s+the user confirms that step[\s\S]*report its result before proposing a fresh gate run[\s\S]*feature-init's step handoff/],
 ]);
 forbidPatterns("docs/actions/feature-init.md", [
   ["mandatory risk-size labels", /small, medium, large, or extra-large/i],
@@ -142,7 +136,7 @@ requirePatterns("docs/actions/feature-done.md", [
   ["L1 L2 L3", /L1 Mechanical:[\s\S]*L2 Project conventions:[\s\S]*L3 Change-spec compliance:/],
   ["risk-based review scheduling", /When both reviews apply, dispatch L2 and L3 together[\s\S]*security\/authorization[\s\S]*Otherwise dispatch L3 first[\s\S]*same snapshot/i],
   ["review input separation", /Collect applicable project rules from the filesystem[\s\S]*`AGENTS\.md`[\s\S]*Caller-supplied[\s\S]*hints only[\s\S]*Route convention sources to L2 and the change-spec package to L3/i],
-  ["archive boundary owner", /closure authorization\]\(feature-archive\.md#closure-authorization\)[\s\S]*feature-archive[\s\S]*without asking again/i],
+  ["archive follows confirmation", /Archive the explicit candidate after the user confirms that step under\s+\[closure authorization\]\(feature-archive\.md#closure-authorization\)/i],
   ["compact failed history", /explicit rerun of an active `已实现` feature preserves[\s\S]*prior[\s\S]*READY receipt[\s\S]*Ordinary non-READY reruns replace[\s\S]*full Previous Proof Bundles are reserved/i],
   ["record consolidation preflight", /document maintenance[\s\S]*reconstructing competing revisions[\s\S]*`NEEDS WORK`[\s\S]*length alone is not a blocker/i],
   ["retrievable receipt history", /immutable commit\/path[\s\S]*reference contains the receipt[\s\S]*otherwise retain the original/i],
@@ -293,9 +287,6 @@ requirePatterns("docs/actions/feature-init.md", [
 requirePatterns("docs/actions/feature-done.md", [
   ["receipt", /## Proof Bundle/],
 ]);
-requirePatterns("docs/actions/feature-done.md", [
-  ["archive handoff", /closure authorization\]\(feature-archive\.md#closure-authorization\) is established,[\s\S]*explicit-candidate/i],
-]);
 
 requirePatterns("docs/examples/reviewer-mutation-smoke.md", [
   ["endpoint-owned task smoke", /run feature-done and become READY[\s\S]*endpoint\/lifecycle[\s\S]*cleanup before review/i],
@@ -313,7 +304,7 @@ requirePatterns("docs/examples/feature-init-scenario-matrix.md", [
 ]);
 
 requirePatterns("template/AGENTS.md", [
-  ["plain-language collaboration", /the proposed change and what the user will see[^.]*\.\s+When asked for the approach first, wait for explicit agreement before acting/i],
+  ["step confirmation and handoff", /Propose one development step and its visible result\. Wait for the user to agree, then complete that step and report back/i],
   ["cost-aware independent verification", /cheapest useful evidence[\s\S]*Matrix, E2E and repository-wide suites are independent options[\s\S]*not a package[\s\S]*observable facts/i],
 ]);
 

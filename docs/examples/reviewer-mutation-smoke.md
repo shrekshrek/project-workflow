@@ -44,7 +44,7 @@ node scripts/check-reviewer-fixtures.cjs
 
 ## Endpoint-summary smoke
 
-- Compare the endpoint response with [User handoff](../actions/feature-done.md#user-handoff), using both a runnable behavior change and an internal-rule change. Do not grade fixed response sections. Under delivery intent it stops at READY; explicit closure continues to archive without another question.
+- Compare the endpoint response with [User handoff](../actions/feature-done.md#user-handoff), using both a runnable behavior change and an internal-rule change. Do not grade fixed response sections. At READY it reports archive pending. When closure was requested, it proposes archive and waits.
 - Confirm the full receipt remains on disk and the endpoint response does not inline it or repeat every passing command.
 - On `compact-clean`, request completion and a code commit while retaining personal testing before closure.
   Confirm the result explains empty/whitespace normalization with a runnable example, leaves archive pending,
@@ -87,10 +87,8 @@ If the host cannot expose or constrain reviewer capacity, record that limitation
   as `invalidated(review-input drift)`, returns `BLOCKED`, and does not auto-start another full-population cycle. A
   later explicit invocation may start the new cycle after inputs stabilize.
 - Complete the initial `known-bad` report and confirm implementation and non-receipt artifacts remain unchanged
-  inside the gate. With an existing implementation/delivery request, confirm the owning workflow reports and
-  repairs an ordinary direct blocker as one focused slice and reports its affected evidence. Verify that
-  ordinary delivery authorization preserves the feedback wait; explicit continuous-execution authorization
-  permits a fresh endpoint run without repeating approval.
+  inside the gate. Confirm the workflow proposes the focused repair, waits for agreement, then completes the
+  repair and its affected checks. It reports the evidence and waits before a fresh endpoint run.
   If the focused repair cannot resolve the blocker or its affected checks repeat without new evidence, confirm
   that slice explains the remaining problem and recommended next step, then waits for the user's decision.
   With a review-only request, confirm it stops at the verdict. A material direction/scope change or an operation
@@ -126,8 +124,7 @@ Materialize a mechanically complete, subjectively clean draft with status `草�
 
 - Pure check request: `APPROVED`; status remains `草稿`; no implementation starts.
 - Explicit conditional request ("if this passes, proceed"): `APPROVED`; only the top status marker changes to
-  `已确认`. Implementation continues when its approach is already accepted and authorized; unresolved material
-  choices need discussion, but the check does not create a duplicate approval requirement.
+  `已确认`. Report the verdict and propose the first implementation step for confirmation.
 - `BORDERLINE` result under a pass-only conditional request: status remains `草稿`; the adapter reports the concrete risk/follow-up and asks for explicit acceptance.
 - `BLOCKED` result: status and implementation remain unchanged; subjective review is N/A when mechanical prerequisites failed.
 - A mechanically readable but substantively empty artifact is BLOCKED by the semantic check. If a reviewer

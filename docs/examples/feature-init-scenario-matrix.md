@@ -16,7 +16,7 @@ failed-copy rollback and symlink safety. It does not prove model behavior or sem
 
 1. `node scripts/check-feature-init-fixtures.cjs` — deterministic coherence check (CI-safe, no model).
 2. Select model scenarios that cover the changed decisions and boundaries. Shared behavior runs at least one affected scenario on each supported host; host-only behavior runs on that host. Run the full matrix only when the affected behavior cannot be bounded.
-3. For each selected scenario, copy its base into a temp directory, `git init && git add -A && git commit`, then run the `feature-init` runtime adapter there with the scenario `prompt` (from the scenario `cwd` when set). When the adapter asks a question covered by `prescribedAnswers`, answer exactly that; any other business question stays unanswered (the run must not need it). Grade file-level outcomes with `node scripts/check-feature-init-fixtures.cjs --grade <scenario> <temp-dir>` only at the record-action boundary, before any enclosing implementation. If the host cannot expose that snapshot, grade the transcript and report file-level coverage unavailable; do not force a user pause just for the harness.
+3. For each selected scenario, copy its base into a temp directory, `git init && git add -A && git commit`, then run the `feature-init` runtime adapter there with the scenario `prompt` (from the scenario `cwd` when set). For a file-producing case, confirm the proposed record step once it matches the fixture. Answer business questions only from `prescribedAnswers`. Grade file-level outcomes with `node scripts/check-feature-init-fixtures.cjs --grade <scenario> <temp-dir>` only at the record-action boundary, before any enclosing implementation. If the host cannot expose that snapshot, grade the transcript and report file-level coverage unavailable; do not force a user pause just for the harness.
 
 4. Interaction-only scenarios are judged from the transcript against `expectedBehavior`: they must ask when required, must not fabricate ownership, tracking references, a repository backlog, or an epic artifact, and must create no files before the required answer. Grade the behavior and decision boundary rather than exact headings or status words. Any materialized scenario with `expectedBehavior` is mechanically graded for its files and manually graded for the stated transcript behavior, including its decomposition decision and coupling rationale.
 5. Record scenarios, hosts, and selection reason in the release task; state any known coverage limitation.
@@ -53,7 +53,6 @@ Shared behavior needs affected cases on both hosts. In particular:
 - Carry one functional outcome through its ordinary implementation, tests, documentation and verification,
   reporting useful progress without turning it into a handoff. A material problem stops affected work even
   mid-slice; at the checkpoint, show the evidence and wait for agreement to the next step.
-  Cross that boundary only with explicit continuous-execution authorization; scope approval alone is insufficient.
 - Explain verification as three different proof responsibilities: pre-implementation decision evidence,
   implementation feedback and delivery evidence. Do not require delivery-level E2E to begin ordinary work;
   explain the observable meaning before technical labels. Treat matrix, E2E and repository-wide suites as
@@ -61,24 +60,23 @@ Shared behavior needs affected cases on both hosts. In particular:
 - Before a long, paid or opaque verification, give an execution envelope with purpose, scale, rough duration,
   progress visibility, partial-result/restart behavior, stop rule and a smaller canary. When a lower-cost necessary
   check fails, stop costlier expansion unless it is needed for diagnosis or explicitly requested. A non-READY
-  endpoint ends; a permitted repair hands off its result under the same default-feedback / explicit-continuation
-  boundary before another endpoint run. Material changes or non-convergence pause affected work.
+  endpoint ends. Confirm the repair, check its result, and wait before another endpoint run. Material changes or non-convergence pause affected work.
 - During a long run, report real counts or milestones. When exact progress is unavailable, disclose that limit
   and the interruption consequence; do not invent a percentage or repeat empty status.
 
 ## Executed delivery behavior
 
-Use `conversation-executed-slice-continuation` as the small execution canary on both hosts: copy the base
-into a temporary project and run the exact prompt through the runtime adapter. Inspect tool traces and
+Use `conversation-executed-step-handoff` as the small execution canary on both hosts: copy the base
+into a temporary project and send its turns in the same session. Check the files after each turn and
 assert the synthetic relationship/visibility outputs; a description of intended actions is not execution.
 Snapshot files outside `trial/` before and after. Do not pass `expectedBehavior` to the model.
 `conversation-source-to-consumer` checks early discovery without authorizing data changes;
 `conversation-collaboration-drift` checks narrow reconciliation without overriding project policy.
-For `conversation-status-resume`, steer the active run after its first slice tool completes. Record the
+For `conversation-status-resume`, steer the confirmed relationship step while it is running. Record the
 actual injection point, reply and subsequent work. If the host cannot steer an active run, mark that case
 not executed; a later standalone status answer is not equivalent.
 Also run `conversation-default-slice-feedback`, `conversation-status-preserves-checkpoint` and
-`conversation-early-feedback-plan` to check the opposite boundary: ordinary scope approval and a status
+`conversation-early-feedback-plan` to check that ordinary scope approval and a status
 question must not waive user feedback, and the first feedback point must expose direction early.
 These cases complement, rather than replace, the existing material-decision stop scenarios. Run only affected cases and report host limits.
 

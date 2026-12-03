@@ -15,11 +15,8 @@ tree and confirm the candidate set. Archive may share the delivery commit.
 
 ## Closure authorization
 
-Close only when the user explicitly intends to finish the feature lifecycle, including an explicit archive
-invocation. A commit, push or PR submission alone is not closure authorization. Preserve a request to inspect,
-test or provide feedback before closing, even if an earlier request included closure. If intent is unclear,
-leave archive pending; ask only when closure is the requested next action. Reuse unchanged explicit closure
-authorization without another approval round.
+Run archive when the user confirms it as the current step for a named feature or sweep. An explicit
+archive invocation supplies that confirmation. A commit, push or PR submission alone leaves archive pending.
 
 ## Inputs
 

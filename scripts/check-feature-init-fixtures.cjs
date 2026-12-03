@@ -179,7 +179,7 @@ function validateFixtures() {
     "conversation-long-run-progress-limits",
     "conversation-no-micro-approval",
     "conversation-scope-of-agreement",
-    "conversation-executed-slice-continuation",
+    "conversation-executed-step-handoff",
     "conversation-source-to-consumer",
     "conversation-status-resume",
     "conversation-collaboration-drift",

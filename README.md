@@ -86,8 +86,8 @@ Most work does not need all nine actions. Set up once, then use the actions rele
 | Delivering a tracked change | `feature-done` | Check the actual changes, run required verification and reviews, and record the result. |
 | Authorized closure or periodic cleanup | `feature-archive` | Update current product documentation and archive delivered changes. |
 
-Delivery ends at READY, with archive pending. [Authorized closure](docs/actions/feature-archive.md#closure-authorization)
-continues to `feature-archive`. Archiving needs a valid current delivery receipt; missing or invalid evidence
+Delivery ends at READY, with archive pending. Run `feature-archive` when the user
+[confirms archiving as the next step](docs/actions/feature-archive.md#closure-authorization). Archiving needs a valid current delivery receipt; missing or invalid evidence
 requires another `feature-done` run. A receipt for uncommitted work is valid only in the same task;
 archiving in a later task needs a reviewed commit. Archive checks pending documentation updates against the
 current project state.
