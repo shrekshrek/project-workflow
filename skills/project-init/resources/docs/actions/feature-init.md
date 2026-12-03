@@ -7,9 +7,9 @@ description: "Plan the behavior and acceptance of one feature, including changes
 
 Canonical action for understanding a proposed change and preparing only the durable record it needs.
 
-Before each step, propose one result, what it affects, how you will check it and what the user will see.
-Order steps by their dependencies and risks. Start with a result that helps the user judge the approach,
-and explain what they can decide from it. End the turn with this proposal. Wait for the user's explicit
+Order steps by their dependencies and risks. Before each step, explain what you will do, what it affects,
+how you will check it, what result you will show and what the user can judge from it.
+End the turn with this proposal. Wait for the user's explicit
 agreement to this step before writing files, running a trial or implementing. The initial request sets
 the goal. Agreement to a business rule settles that choice only.
 
