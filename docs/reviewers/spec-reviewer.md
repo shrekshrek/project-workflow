@@ -24,12 +24,8 @@ optional attachments have the same standard of correctness. Extract testable req
 including accepted constraints, exclusions and supersessions; observed experiments are not acceptance unless
 confirmed as such. Missing optional files or headings are not missing requirements.
 
-Classify requirements as `single` (one location) or `distributed` (several locations). For distributed
-requirements, identify every applicable location before checking. If sampling is unavoidable, explain why;
-it does not verify the whole set.
-Start with each changed file's diff. Read surrounding code or dependencies when a requirement needs them.
-Read a whole file or wider set only when checking a file-wide rule, presence/absence or a distributed
-requirement. Git diff evidence can establish changes to deleted or renamed paths.
+Apply [delivery review coverage](README.md#delivery-review-coverage) to every accepted requirement.
+Match L1 evidence to Verification requirement IDs under the [execution contract](README.md#reviewer-execution-contract).
 
 Categorize findings as:
 
@@ -38,35 +34,8 @@ Categorize findings as:
 - `scope creep`: an excluded/removed item is present or an included item is over-scoped
 - `verification gap`: required verification missing or failing
 
-Use the changed paths supplied by the owning action as authoritative scope, or derive them from the supplied
-Git/non-Git scope when absent. Assess every supplied path and every applicable artifact item. Track enough
-item identity to cite findings; a clean result needs no exhaustive item inventory. Any unassessed required path
-or item makes the review `UNRELIABLE`.
-
-Use the supplied L1 evidence map to check Verification requirements. Each used entry must identify the mapped
-requirement IDs, command/assertion, execution mode, result, inputs covered, concise totals when applicable,
-and original evidence reference. Do not run or repeat tests, builds, linters, acceptance commands or other L1 checks;
-read-only Git/diff/search inspection is allowed.
-A missing or unreadable required evidence package is `UNRELIABLE`. If the complete package records a
-`verification gap` or reliably shows a failed requirement, report it as a finding under the normal verdict rules.
-
-A zero-finding result is `PASS` only when the complete changed scope and every applicable artifact item are verified
-with no blocking ambiguity. Sampling or incomplete required coverage returns `UNRELIABLE`.
-
 ## Output
 
-Return verdict, feature/baseline, reviewed-scope identity, a coverage declaration (`complete` or the concrete
-gap), ambiguities when present, and cited findings by category. A clean `PASS` omits changed-path and item
-inventories. `NEEDS WORK` cites only the paths and artifact items supporting findings. `UNRELIABLE` identifies the
-unassessed scope or missing input that prevents a reliable verdict.
-
-## Rules
-
-- Cite or skip: every finding needs an accepted artifact section citation.
-- Do not make edits.
-- Do not report project-convention issues.
-- Do not invent requirements absent from the accepted artifact.
-- Do not flag "missing" for domain doc behaviors outside the accepted change.
-- Complete the applicable population before returning the authoritative verdict.
-- A clean result requires the complete coverage declaration above.
-- Mark every ambiguity as blocking or advisory. Advisory means it cannot change compliance for the current implementation; otherwise it is blocking.
+Identify the feature and baseline. Group findings by category and cite the accepted artifact section for
+each. Do not infer additional requirements. Mark ambiguity advisory only if it cannot change compliance
+for this implementation, otherwise blocking.

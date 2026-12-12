@@ -27,7 +27,7 @@ An accepted change's intentional difference from current truth is a delivery del
 
 - Conflict report: for each contradiction, the exact files and sections that disagree, and which statement the evidence supports.
 - Selected source of truth per contradiction (a spec, an ADR, a current-truth document, or the code itself).
-- With user approval, per losing spec: status mark `已取代` (link the successor) or `已废弃`, then physical move to `docs/specs/changes/archive/` (see [archive mechanics](feature-archive.md#workflow)), including relative-link relocation and move-back on failure. Winning delivered specs are closed through `feature-archive` as the recommended follow-up.
+- With user approval, mark each losing spec `已取代` (link the successor) or `已废弃` and move it to `docs/specs/changes/archive/`. Winning delivered specs are closed through `feature-archive` as the recommended follow-up.
 - Current-truth gaps: merge or identify still-valid durable facts from scattered or superseded specs for `docs/specs/<area>.md`, following [Current-Truth Document Discipline](feature-archive.md#current-truth-document-discipline).
 - ADR consistency: contradictions whose loser is backed by an `Accepted` ADR get flagged for a superseding ADR or a status update.
 - Recommended next step: run `feature-archive` (sweep) for delivered features, update current truth, or start a new feature.
@@ -39,9 +39,12 @@ An accepted change's intentional difference from current truth is a delivery del
    precedence and lifecycle decision; keep independent conflicts separate and never choose a winner silently.
 3. For each group, present evidence, impact, and a recommendation; the user chooses the direction and any losing
    lifecycle state, and may split the group. Unresolved groups block implementation in the affected area.
-4. After approval, prepare losing status/successor links and current-truth edits without applying them. Move each losing directory with an ordinary filesystem rename, run [the link relocator](../../scripts/relocate-markdown-links.cjs) with `<old-dir> <new-dir>`, and move it back before stopping if relocation fails.
-5. After successful moves, apply final statuses and extract still-valid facts into current-truth gaps; replace archive-link lists or historical narratives with present-tense facts only after approval.
-6. Flag losing directions backed by Accepted ADRs for superseding decisions or status correction. Update an existing changes index when present.
+4. After approval, prepare losing statuses, successor links and any changes to the existing index. Fill
+   current-truth gaps with still-valid facts and replace historical narratives with present-tense behavior.
+   Flag losing directions backed by Accepted ADRs for superseding decisions or status correction.
+5. When moving losing records, apply all prepared edits with the [archive batch](feature-archive.md#archive-batch)
+   using the [link relocator](../../scripts/relocate-markdown-links.cjs). With no moves, apply only the approved
+   document corrections.
 
 ## Verdict
 

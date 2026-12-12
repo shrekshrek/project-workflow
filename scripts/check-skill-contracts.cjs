@@ -45,6 +45,20 @@ function links(file, content) {
     .map(ref => path.posix.join(path.posix.dirname(file), ref)));
 }
 
+// The shared section is read by every skill. Keep the action directory in the ownership table.
+const index = fs.readFileSync(path.join(skillRoot, "project-init/resources/docs/actions/README.md"), "utf8");
+const parser = path.join(skillRoot, "project-init/resources/scripts/lib/markdown-destinations.cjs");
+if (!fs.existsSync(parser)) problems.push("Archive link parser missing from shared resources");
+const ownership = index.split(/^## Contract ownership$/m)[1]?.split(/^## /m)[0] || "";
+const shared = index.split(/^## Shared runtime conventions$/m)[1]?.split(/^## /m)[0] || "";
+const listed = Array.from(ownership.matchAll(/\]\(([\w-]+)\.md\)/g), m => m[1]).sort();
+if (listed.join() !== Object.keys(sectionsByAction).sort().join()) {
+  problems.push("Contract ownership must list each public action once");
+}
+if (!shared.trim() || listed.some(name => shared.includes(`(${name}.md)`))) {
+  problems.push("Shared runtime conventions must exclude the action index");
+}
+
 const reachable = new Set(Object.values(rolesByAction).flat());
 for (const roleFile of fs.readdirSync(path.join(root, "docs/reviewers"))) {
   if (roleFile.endsWith(".md") && roleFile !== "README.md" && !reachable.has(path.basename(roleFile, ".md"))) {
@@ -59,6 +73,7 @@ for (const [name, sections] of Object.entries(sectionsByAction)) {
   const roles = (rolesByAction[name] || []).map(role => `docs/reviewers/${role}.md`);
   const docs = [canonical, ...roles];
   const required = [canonical, "docs/actions/README.md#shared-runtime-conventions"];
+  if (direct.has("docs/actions/README.md")) problems.push(`${file}: reference the shared section only`);
   if (roles.length) required.push("docs/reviewers/README.md#reviewer-execution-contract");
   for (const role of roles) {
     if (![...direct].some(ref => ref.split("#")[0] === role)) problems.push(`${file}: missing role ${role}`);

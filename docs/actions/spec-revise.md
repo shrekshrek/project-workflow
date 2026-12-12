@@ -28,7 +28,7 @@ Then explicitly rerun `feature-done`; it replaces the delivery verdict and handl
 - Requested change and reason.
 - For a current-conversation contract correction: the exact user statement, its normalized decision, and the
   older accepted rule it supersedes. A caller-authored "user confirmed" paraphrase alone is not authority.
-- The accepted record and affected linked content; organize revised material under feature-init’s record rules.
+- The accepted record and affected linked content.
 
 ## Outputs
 
@@ -38,7 +38,11 @@ Then explicitly rerun `feature-done`; it replaces the delivery verdict and handl
 
 ## Workflow
 
-1. Resolve the active accepted record under [feature-init's record rules](feature-init.md#record-and-authorization). A delivered feature may reopen while active and unarchived; archived work requires a successor change. Neither a new task nor a different file layout requires a new feature.
+1. Use [feature-init's record rules](feature-init.md#record-and-authorization) to locate the active accepted record and organize revisions.
+   Delivered work may reopen while active. Archived work requires a successor. A new task or file
+   layout alone does not require a new feature.
+   If a Blueprint handoff is supplied or the active record depends on one, [verify the current handoff](feature-init.md#optional-blueprint-context)
+   before writing. Pause affected edits if verification fails.
 2. Check whether requirements, verification, scope, plan or module responsibilities need an important correction.
    While the direction is unresolved, stop affected code, tests, migrations and compatibility work that could
    deepen rework. Apply the [implementation scope-stop rule](feature-init.md#implementation-scope-stop)

@@ -5,239 +5,222 @@ description: "Run the end-of-feature gate and write the canonical delivery recei
 
 # feature-done
 
-Check whether a feature is ready to deliver and record the result and supporting evidence in its spec.
-
 ## Use When
 
-- Implementation for a feature is believed complete.
-- The user wants a single readiness verdict.
-
-This action runs the delivery check: completion preflight, tests and automated checks (L1), applicable
-project-convention and requirement reviews (L2/L3), comparison with current product documentation,
-and a delivery receipt. Use this action as the delivery entry point.
-Each gate run reviews one stable final snapshot and returns its terminal verdict. It never repairs
-implementation or non-receipt artifacts; a non-READY verdict returns control to the enclosing request.
+Use this delivery gate when implementation appears complete or the user wants a single readiness verdict.
+Each run evaluates one stable final snapshot and records its terminal verdict and evidence in `spec.md`.
+It never repairs implementation or non-receipt artifacts. A non-READY verdict returns control to the enclosing request.
 
 ## Completion Preflight
 
-Before running broader checks or starting reviewers, check that the work is ready for review:
+Run preflight before expanded L1 or reviewer dispatch. If an eligible record fails, replace the canonical receipt
+with reviewers `not-run(completion preflight)` and current truth `not-run(non-READY prerequisite)`.
 
-- The selected artifact is active and has no unfinished checklist item or unresolved material placeholder
-  in its contract, plan, task checklist, Verification, or implementation record. Ignore the canonical
-  `## Proof Bundle`, any `## Previous Proof Bundle ...` history, and endpoint-owned receipt/status fields;
-  those are outputs of this action, not completion inputs.
-  Keep task checklists limited to implementation, review, and check outcomes that can finish before this
-  endpoint runs. Represent `feature-done`, READY, receipt/status writes, and archive eligibility only as
-  endpoint or lifecycle outputs. A circular checklist item that depends on one of those outputs returns
-  `NEEDS WORK` for artifact cleanup before expanded L1.
-  A tracked feature normally enters at `已确认`; `已实现` is accepted only for an explicit same-feature
-  rerun whose non-receipt contract has not changed. Draft, superseded,
-  abandoned, or archived artifacts do not enter this gate. A knowingly incomplete artifact returns
-  `NEEDS WORK` without running expanded L1.
-- For a reused accepted artifact, confirm that its accepted outcome/boundary remain current and its
-  Verification/tasks are actionable. Apply [document maintenance](feature-init.md#document-updates-and-context):
-  if current obligations, authorization or next actions require reconstructing competing revisions, return
-  `NEEDS WORK` for in-place consolidation before expanded L1. Necessary detail or length alone is not a blocker.
-  Any declared phase-focused checks must be complete; valid same-task results are
-  consumed under the normal L1 reuse rules rather than recreated at the endpoint.
-- Use Git to identify all changes belonging to this feature before judging its scope.
-  With uncommitted changes, review everything from `base` to the working tree, including Git-reported
-  untracked paths. Use `HEAD` as `base` only when all feature work is uncommitted. Otherwise use the explicit
-  PR base or target-branch merge base so committed work is included too.
-  With a clean working tree, use one exact `base..reviewed` commit range.
-  If the repository has no first commit, return `BLOCKED` before expanded L1 and explain that a baseline commit excluding the feature changes is needed before retrying.
-  When onboarding and the first feature are both uncommitted, use the setup record and actual diff
-  (individual hunks for shared files) to identify which changes belong to each. If ownership is clear,
-  accept the feature in place without a separate commit. Note the distinction in the existing receipt,
-  apply the project conventions in the working tree, and cover any setup changes the feature depends on.
-  If ownership is unclear, name the ambiguous changes and ask the user before expanded L1. Other mixed
-  features or unrelated work still require isolation or a commit range, as does an ambiguous base.
-- Compare actual changes to responsibilities and important behavior with the agreed behavior, constraints
-  and delivery scope. For each new option or mode, identify who needs it and which agreed scenario needs
-  its settings. Options without that support return `NEEDS WORK`.
-  An undeclared [declarable surface](README.md#shared-runtime-conventions) returns `NEEDS WORK` before
-  expanded L1 and routes through [Implementation Scope Stop](feature-init.md#implementation-scope-stop).
-  If it is unclear which feature owns the extra change, return `BLOCKED`.
-- Before expanded L1, verify any agreed task to record or enforce project rules (Guidance Placement).
-  When plan Sibling Alignment or an accepted task says `Codify`, check that the promised root/tier/module
-  `AGENTS.md` and any adopted one-line `CLAUDE.md` alias exist, or that the promised automated enforcement exists.
-  Verify the named subtree
-  exists (or is created by this feature) and an adopted alias is byte-equivalent to `@AGENTS.md\n`. A missing
-  promised target returns `NEEDS WORK` and reviewers record `not-run(completion preflight)`; an unresolvable
-  promised owner returns `BLOCKED`. Difference-only content, inheritance, and semantic placement belong to L2.
-  Only an accepted artifact or project convention establishes a Codify commitment.
-- When an agreed user flow is quick to check and likely to expose important failures, test it before
-  broader or lower-level checks. A failure returns `NEEDS WORK` before expanded L1; otherwise continue with the
-  artifact's ordered Verification.
-- A passing preflight journey becomes an ordinary L1 evidence entry and is not rerun unless its relevant inputs
-  change.
+- **Eligibility.** Require an active record. Tracked features enter at `已确认`. Accept `已实现` only
+  for explicit same-feature reruns with unchanged non-receipt contracts. Exclude draft, superseded,
+  abandoned and archived records.
+- **Completeness.** Return `NEEDS WORK` for known gaps, including unfinished checklist items or unresolved
+  material placeholders in the contract, plan, tasks, Verification or implementation record. Ignore `## Proof Bundle`,
+  `## Previous Proof Bundle ...` history and endpoint-owned receipt/status fields.
+  Keep task checklists limited to implementation, review, and check outcomes achievable before this gate.
+  `feature-done`, READY, receipt/status writes and archive eligibility are lifecycle outputs.
+  A circular checklist item depending on them requires cleanup (`NEEDS WORK`).
+- **Reused records.** Confirm the accepted outcome and boundary remain current, Verification and tasks
+  are actionable, and declared phase-focused checks are complete. Reuse valid same-task results under L1.
+  Apply [document maintenance](feature-init.md#document-updates-and-context). If identifying current obligations,
+  authorization or next actions requires reconstructing competing revisions, return `NEEDS WORK` for in-place
+  consolidation. Necessary detail or length alone is not a blocker.
+- **Git scope.** In a Git repository, use Git to identify all changes belonging to the feature before
+  judging scope. With uncommitted changes, review everything from `base` to the working tree, including
+  Git-reported untracked paths. Use `HEAD` as `base` only when all feature work is uncommitted. Otherwise use
+  the explicit PR base or target-branch merge base so committed work is included too. For a clean tree,
+  use one exact `base..reviewed` commit range. Without a first commit, return `BLOCKED` and explain that
+  retry requires a baseline commit excluding feature changes.
+- **Mixed changes.** When onboarding and the first feature are both uncommitted, distinguish them using
+  the setup record and actual diff, hunk by hunk for shared files. If clear, accept the feature in place
+  without a separate commit. Note the distinction in the existing receipt, apply worktree conventions and
+  cover setup changes the feature depends on. Otherwise name the ambiguous changes and ask the user.
+  Other mixed features, unrelated work or an ambiguous base require isolation or a commit range.
+- **Outside Git** use the agreed scope and a reliable before/after comparison (e.g. a saved baseline
+  or supplied changes verified against files). Include additions, edits, renames and deletions.
+  If the original scope or baseline is unclear, return `BLOCKED`. Record explicit paths and retain a verifiable
+  snapshot of content and scope, excluding only endpoint-owned receipt/status edits. Recheck before aggregation
+  and archive. Paths alone cannot prove unchanged content. If identity becomes unverifiable, rerun delivery.
+  A repository without a first commit still uses the Git rule.
+- **Blueprint.** For dependent records, recheck the [current handoff](feature-init.md#optional-blueprint-context)
+  on resumption or input changes. Unresolved authority blocks affected delivery.
+- **Scope.** Compare actual changes to responsibilities and important behavior with agreed behavior, constraints
+  and delivery scope. For each new option or mode, identify who needs it and which agreed scenario
+  requires its settings. Unsupported options return `NEEDS WORK`. An undeclared
+  [declarable surface](README.md#shared-runtime-conventions) returns `NEEDS WORK` and invokes
+  [Implementation Scope Stop](feature-init.md#implementation-scope-stop). Unclear feature ownership
+  of extra changes returns `BLOCKED`.
+- **Guidance Placement.** Verify agreed tasks to record or enforce project rules. Only accepted artifacts
+  or project conventions establish `Codify` commitments. For `Codify` in plan Sibling Alignment or an
+  accepted task, verify the named subtree exists (including one created by this feature) and check the
+  promised root/tier/module `AGENTS.md` and any adopted `CLAUDE.md` alias (exact bytes `@AGENTS.md\n`),
+  or the promised automated enforcement. Missing targets return `NEEDS WORK`. Unresolvable owners
+  return `BLOCKED`. L2 assesses difference-only content, inheritance and semantic placement.
+- **User flow.** Test an agreed flow first when quick and likely to expose important failures.
+  Failure returns `NEEDS WORK`. Count a pass as L1 evidence, rerunning only if relevant inputs change.
+  Continue with the artifact's ordered Verification.
 
-A preflight failure replaces the canonical receipt with reviewers `not-run(completion preflight)` and current truth
-`not-run(non-READY prerequisite)`. An explicit rerun of an active `已实现` feature preserves its exact prior
-non-empty READY receipt under a uniquely named
-`## Previous Proof Bundle (superseded <date-or-sequence>)` heading. A superseded receipt may instead be a short
-entry retaining its verdict, reviewed identity, invalidation reason and exact retrievable immutable commit/path
-reference to the original receipt. Verify that reference contains the receipt, not merely the reviewed code;
-otherwise retain the original in place. Do not require a new file or commit just for compaction.
-Ordinary non-READY reruns replace the canonical receipt in place; full Previous Proof Bundles are reserved
-for reopened deliveries whose old receipt has no verified immutable reference. A dated one-line attempt
-summary is enough for other retries when useful.
-A non-READY rerun returns the status to `已确认`; a READY rerun keeps `已实现`.
-This action owns these receipt and status updates; they do not revise the requirements.
+An explicit rerun of an active `已实现` feature preserves the exact prior non-empty READY receipt under a
+unique `## Previous Proof Bundle (superseded <date-or-sequence>)` heading. To summarize it instead,
+retain the verdict, reviewed identity, invalidation reason and exact retrievable immutable commit/path
+reference. Verify the reference contains the receipt itself. Otherwise retain the original in place.
+Never require a new file or commit for compaction.
+
+Ordinary non-READY reruns replace the canonical receipt in place. Full Previous Proof Bundles are reserved
+for reopened deliveries lacking a verified immutable reference. Other retries may use a dated one-line summary.
 
 ## Inputs
 
-- Feature directory or slug.
-- Current diff or changed files.
-- Project conventions from root and applicable nested `AGENTS.md`, plus applicable host-specific files. For Claude Code, resolve project-root and explicitly selected user-level rules under the [L2 scope](../reviewers/agents-md-reviewer.md#scope).
-- The accepted `spec.md`, any relevant optional design/work notes, and directly cited accepted ADR/current-truth
-  sources needed by its impact boundary, Codify commitments, or current-truth decision.
-- Related domain documents (`docs/specs/<area>.md`) when the feature touches a declared product/system area.
-- Test/check command results.
+- Feature directory or slug, current diff or changed files, and test/check results.
+- Root and applicable nested `AGENTS.md` and host-specific rules. For Claude Code, resolve project-root
+  and explicitly selected user-level rules under the [L2 scope](../reviewers/agents-md-reviewer.md#scope).
+- Accepted `spec.md`, relevant optional design/work notes and directly cited accepted ADR/current-truth
+  sources needed for impact boundaries, Codify commitments or current-truth decisions.
+- Related `docs/specs/<area>.md` for affected declared product/system areas.
 
 ## Review Layers
 
-- L1 Mechanical: run explicit Verification plus standard commands for each changed project. Follow the shared
-  [verification escalation](README.md#shared-runtime-conventions) rule.
-- L1 execution: reuse a passing same-task check only while its command, relevant inputs, and scope classification
-  are unchanged. After a fix, rerun affected checks and checks that depend on them. Expand coverage only when
-  the fix changes shared code or interfaces, a contract, dependency or build configuration. Run expensive commands
-  sequentially when they share caches. Start with cheaper checks that can expose the relevant failure;
-  run independent checks of similar cost together.
-  Once a necessary lower-cost failure makes READY impossible, skip unrelated higher-cost checks unless needed
-  for diagnosis or an explicitly requested full sweep.
-- L1 prerequisite: a final READY candidate must finish all independently executable required checks before
-  review. An early necessary failure may return `NEEDS WORK` without unrelated higher-cost checks; unavailability
-  yields `BLOCKED`. Either suppresses L2/L3 and current-truth checks but still writes the receipt, with applicable
-  reviewer slots `not-run(L1 prerequisite)` and current truth `not-run(non-READY prerequisite)`.
-- L2 Project conventions: required when the project/user asks for it, convention sources change, or a
-  qualitative convention/architecture concern cannot be settled by mechanical checks. Otherwise record a
-  reasoned N/A. When applicable, use [agents-md-reviewer](../reviewers/agents-md-reviewer.md). Documentation size does not determine applicability.
+- **L1 mechanical checks.** Run explicit Verification and each changed project's standard commands under
+  [verification escalation](README.md#shared-runtime-conventions).
+- When one command/assertion proves several obligations, run it once and map the result to each. Reuse passing same-task
+  results only with unchanged command, relevant inputs and scope classification. After fixes rerun affected
+  and dependent checks. Expand coverage only for changes to shared code or interfaces, contracts,
+  dependencies or build configuration.
+- Start with cheaper checks that can expose the relevant failure. Run independent checks of similar cost together.
+  Serialize expensive commands sharing caches. Once a necessary lower-cost failure makes READY impossible,
+  skip unrelated higher-cost checks unless needed for diagnosis or an explicitly requested full sweep.
+- A final READY candidate must finish all independently executable required checks before review.
+  L1 failure returns `NEEDS WORK`. Unavailability returns `BLOCKED`. Skip L2/L3 and current truth in either case,
+  recording `not-run(L1 prerequisite)` for applicable reviewers and `not-run(non-READY prerequisite)`
+  for current truth.
+- **L2 project conventions.** Require [agents-md-reviewer](../reviewers/agents-md-reviewer.md) on
+  project/user request, changes to convention sources or a qualitative convention/architecture concern
+  beyond mechanical checks.
+  Otherwise record a reasoned N/A. Documentation size never decides applicability.
 - L3 Change-spec compliance: required for a concrete behavior, security, data, recovery or shared-contract
-  concern requiring independent judgment, or an explicit project/user requirement. Otherwise record a
-  reasoned N/A. Use [spec-reviewer](../reviewers/spec-reviewer.md) against the accepted behavior and verification, regardless of record layout.
-- All acceptance verification: execute or mechanically check every applicable obligation, whether independent
-  reviewers apply or not. An unverified or failed obligation blocks READY. Optional files and headings do not
-  create or remove obligations. A failed test is not permission to rewrite an expected result.
-- Evidence deduplication: when one command/assertion proves several related Verification items, execute it once and
-  map that result to each obligation.
-- Long-run execution: before a materially long, paid, external, opaque, high-volume or restart-costly endpoint
-  check, present the actual next run at `feature-init`'s slice handoff, using its [execution envelope](feature-init.md#record-and-authorization).
-  Apply [feature-init’s feedback and stop boundaries](feature-init.md#implementation-scope-stop); an accepted
-  envelope does not waive a pending handoff. Report observable progress and disclose unavailable counts.
-- Domain doc check: defer it until L1 and applicable L2/L3 and acceptance verification form a READY candidate. Earlier
-  failures record `not-run(non-READY prerequisite)`. For a candidate, compare only a declared/relevant
-  `docs/specs/<area>.md`: resolved durable behavior with no existing area document is `update pending`; genuinely
-  unknown ownership is `area unresolved`; internal/non-durable work is `no relevant domain doc`.
-- Delivery receipt: write compact, decision-relevant evidence to the canonical `## Proof Bundle` section in `spec.md`. Re-read the saved receipt and check its structure. The endpoint response shows a human summary and links the receipt; it does not inline the full receipt.
+  concern needing independent judgment, or when the project/user explicitly requires it. Use
+  [spec-reviewer](../reviewers/spec-reviewer.md) against accepted behavior and verification regardless
+  of record layout. Otherwise record a reasoned N/A.
+- **Acceptance.** Even without reviewers, execute or mechanically check every applicable obligation.
+  Optional files and headings never change obligations. Failed or unverified obligations prevent READY.
+  Never rewrite expectations to pass.
+- **Long runs.** Before any materially long, paid, external, opaque, high-volume or restart-costly endpoint check,
+  present the actual next run at `feature-init`'s slice handoff using its
+  [execution envelope](feature-init.md#record-and-authorization). An accepted envelope never waives a pending
+  handoff. Follow [feature-init’s feedback and stop boundaries](feature-init.md#implementation-scope-stop).
+  Report observable progress and disclose unavailable counts.
+- Domain doc check: defer it until L1, applicable L2/L3 and acceptance verification form a READY candidate.
+  Earlier failures record `not-run(non-READY prerequisite)`. Compare only declared/relevant `docs/specs/<area>.md`.
+  Resolved durable behavior without an existing area document means `update pending`. Use `area unresolved`
+  only for durable behavior with genuinely unknown ownership, `no relevant domain doc` for internal/non-durable work.
 
 ## Reviewer Execution
 
-Follow the prerequisites and applicability in [Review Layers](#review-layers), then the shared
-[reviewer execution contract](../reviewers/README.md#reviewer-execution-contract). Finish implementation and non-receipt
-artifact edits first. Reviewers and this action are read-only outside endpoint-owned receipt/status writes.
-A non-READY verdict reports its blockers and `Next` routes, then ends this gate. A review-only request stops
-at the verdict. For a `direct-repair` blocker, propose a focused repair and its affected checks. After
-the user confirms that step, complete it outside the gate and report its result before proposing a fresh gate run.
-Follow [feature-init's step handoff](feature-init.md#implementation-scope-stop).
-Each run creates a fresh snapshot, reuses only unchanged same-task L1 evidence, and reruns affected checks
-and applicable reviews; reference valid evidence instead of restating the plan or copying failed receipts.
+Finish implementation and non-receipt edits first. Follow [Review Layers](#review-layers) and the
+[reviewer execution contract](../reviewers/README.md#reviewer-execution-contract). Reviewers are read-only.
+This action writes only receipt/status. Use the accepted feature artifact as the requirements baseline.
+Route later material decisions through [Implementation Scope Stop](feature-init.md#implementation-scope-stop)
+before checking fidelity.
 
-Treat the accepted feature artifact as the requirements baseline; handle later material decisions through
-[Implementation Scope Stop](feature-init.md#implementation-scope-stop) before reviewing implementation fidelity.
+For each run, prepare one fresh snapshot with project identity, changed paths from [preflight](#completion-preflight),
+L1 evidence, relevant specs, supporting records and project rules. Keep review snapshots and applicability
+maps transient. Rerun applicable reviews. Reference valid L1 evidence without repeating plans or failed receipts.
 
-Prepare one temporary review snapshot: repository identity, Git-derived changed paths, L1 evidence,
-relevant specs and supporting records, and project rules.
-Collect applicable project rules from the filesystem: for every changed path, collect the
-root `AGENTS.md` and applicable nested `AGENTS.md` files along its directory path. Combine them without
-duplicates, then add project-local host rules selected by the active adapter. Caller-supplied
-paths are hints only. Verify the collected rules before starting reviewers.
-For every required verification item, supply the result or state what remains unverified. Missing or unreadable
-required input returns `BLOCKED` with `not-run(review-package incomplete)`. Each evidence entry records the
-requirement, command/assertion, `run` or `same-task reuse`, result, inputs covered and original reference.
-Reviewers use these results instead of rerunning checks. If promised evidence is missing, their result is
-`UNRELIABLE`; a supplied failure or explicit gap is a review finding.
+For every changed path, collect root and applicable nested `AGENTS.md` files along its directory path
+from the filesystem. Deduplicate, add project-local host rules selected by the active adapter and verify
+before dispatch. Caller-supplied paths are hints only. Map each required verification item to an L1 result
+or explicit gap under shared evidence rules. Missing or unreadable required inputs before dispatch return
+`BLOCKED` with `not-run(review-package incomplete)` for every applicable reviewer.
 Route convention sources to L2 and the change-spec package to L3.
 
-When both reviews apply, dispatch L2 and L3 together for changes to convention sources, shared boundaries,
-security/authorization, migration or release/recovery, or when the user/project requests parallel review.
-If capacity prevents parallel execution, use sequential fresh dispatch. Otherwise dispatch L3 first;
-if it passes and the snapshot is unchanged, dispatch the applicable L2 once against that same snapshot.
-When only one reviewer applies, run only that reviewer. If L3 does not pass, end the run and record L2 as
-`not-run(awaiting final L3 candidate)`; this is valid only for a non-READY verdict.
-Before combining results, check that the reviewed inputs have not changed in a way that affects the verdict.
-Such a change returns `BLOCKED` with `invalidated(review-input drift)`.
+Run only applicable roles. When both apply, select parallel review for changes to convention sources,
+shared boundaries, security/authorization, migration or release/recovery, or on user/project request.
+With only one slot, use the capacity-limited row for those pairs. Other pairs run sequentially.
+For terminal reports on the same snapshot, record actual verdicts and the L2 status below.
 
-Apply the shared reviewer's single execution-fallback rule. If it still produces no terminal result, return
-`BLOCKED`. A later gate run creates a fresh snapshot. Keep snapshots and applicability maps transient.
+| Schedule | Dispatch | L2 after L3 `PASS` | L2 after other L3 verdicts |
+|---|---|---|---|
+| Parallel | Start both together and await both reports | `completed` | `completed` |
+| Capacity-limited | Run both independently, one at a time | `completed` | `completed` |
+| Sequential | Start L3 first. Run L2 once only after L3 passes | `completed` | `not-run(awaiting final L3 candidate)` |
+
+Check for material input changes before each subsequent dispatch and aggregation. Drift returns `BLOCKED`
+with `invalidated(review-input drift)` for every applicable role. Terminal `UNRELIABLE` or no result after
+the shared execution fallback also returns `BLOCKED`.
+
+A non-READY verdict ends the gate with blockers and `Next` routes. Review-only requests stop there.
+For `direct-repair`, propose a focused repair and affected checks. After the user confirms that step,
+complete it outside the gate and report its result before proposing a fresh gate run.
+Follow [feature-init's step handoff](feature-init.md#implementation-scope-stop).
 
 ## Delivery Receipt (`## Proof Bundle` on disk)
 
-Append the receipt to `spec.md` only at delivery; do not prefill empty result fields. `feature-archive`
-consumes that single canonical receipt without requiring optional attachments.
-
-Persist only fields with a downstream consumer. The exact prose layout is flexible, but the receipt must make
-these facts unambiguous:
+Append the receipt to `spec.md` only at delivery. Never prefill fields. `feature-archive` consumes this
+single canonical receipt without requiring attachments. Keep only useful fields and concise, unambiguous evidence.
+Layout may vary. Re-read and validate the saved structure.
 
 - `Verdict`: READY / NEEDS WORK / BLOCKED.
-- `Change`: in Git, record either `git=[base=<commit SHA>; reviewed=<commit SHA>; dirty=no]` for an immutable state,
-  or `git=[base=<commit SHA>; reviewed=worktree; dirty=yes]` for the current worktree. For a `BLOCKED` receipt in a repository with no first commit,
-  state in this field that the baseline commit is unavailable in place of the Git coordinates. Also record endpoint-owned
-  output paths. Capture the [preflight population](#completion-preflight) coordinates before endpoint writes;
-  do not substitute a manual list or hash. Outside Git, record the explicit reviewed input paths.
-- `Checks`: commands, execution mode (`run` or `same-task reuse`), exit status, and concise test totals. A reused check must retain or reference its original same-task result and must not be presented as newly executed.
-- `Reviews`: for L2 and L3, record `completed`, `N/A`, `not-run`, or `invalidated`, with the verdict and
-  baseline for completed reviews and a concise reason for every other state. Add findings, unverified
-  obligations, or ambiguities only when non-empty. READY needs valid completed coverage for each applicable reviewer;
-  a non-READY sequential run may record L2 `not-run(awaiting final L3 candidate)`. Record actual applicability,
-  never infer a review exemption from the presence or absence of a file.
-  Record for each completed review whether it ran as an independent dispatch or in the main session; the
-  mechanism does not change applicability or block the gate, but a main-session review is never presented as
-  an independent one. Reviewer identifiers remain optional diagnostics; coverage evidence remains
-  required.
-- `Current truth`: `not-run(non-READY prerequisite)` / no relevant domain doc / aligned / update pending / area
-  unresolved. Use `area unresolved` only for durable behavior whose ownership is genuinely unknown.
-- `Open questions`: only unresolved items that affect handoff or release; omit when empty.
-- `Next`: only for a non-READY verdict, classify each blocker or coherent blocker group as `direct-repair`,
-  `spec-revise`, `user-decision`, or `separate-boundary`. Keep the route tied to its blocker; continuation follows
-  [Reviewer Execution](#reviewer-execution) above.
-- `Drift`: only actionable project-convention suggestions already produced by L2; omit when empty. Persist it
-  elsewhere only when the user explicitly asks to revise conventions. Guidance-placement suggestions name the
-  evidence, proposed root/tier/module/mechanical owner, and whether `agents-md-revise` should handle it. Convention
-  edits still require user authorization.
+- `Change`: record endpoint-owned output paths. Capture [preflight](#completion-preflight) Git coordinates
+  before endpoint writes, without substituting manual lists or hashes. Use
+  `git=[base=<commit SHA>; reviewed=<commit SHA>; dirty=no]` for immutable commits or
+  `git=[base=<commit SHA>; reviewed=worktree; dirty=yes]` for a dirty tree. Without a first commit,
+  record the unavailable baseline here instead of coordinates (`BLOCKED`). Outside Git, list explicit
+  reviewed paths and reference the preflight snapshot or state that reuse requires fresh delivery.
+- `Checks`: commands, mode (`run` or `same-task reuse`), exit status and concise test totals.
+  Retain or reference original reused results. Never report reuse as fresh execution.
+- `Reviews`: record L2 and L3 status. READY requires `completed` PASS with verified coverage for each
+  applicable review and explicit `N/A` otherwise. Explain `N/A`, `not-run` and `invalidated`.
+  File presence or absence cannot exempt a review.
+  Record completed verdicts, baselines and actual mode (independent dispatch or main session). Never label
+  main-session review independent. Mode affects neither applicability nor eligibility. Reviewer IDs are optional.
+  Verify PASS against scope identity and coverage evidence before compaction. Include findings,
+  unverified obligations and ambiguities when present.
+- `Current truth`: `not-run(non-READY prerequisite)` / no relevant domain doc / aligned / update pending / area unresolved.
+- `Open questions`: include only unresolved handoff or release issues. Omit if empty.
+- `Next`: for non-READY only, assign each blocker or coherent group its route (`direct-repair`,
+  `spec-revise`, `user-decision` or `separate-boundary`). Continue per [Reviewer Execution](#reviewer-execution).
+- `Drift`: include only actionable L2 convention suggestions. Omit if empty. Guidance-placement suggestions
+  name evidence, proposed root/tier/module/mechanical owner and whether `agents-md-revise` should handle it.
+  Persist elsewhere only on explicit user request to revise conventions. Edits require user authorization.
 
-Validate each applicable L2/L3 PASS against its reviewed-scope identity and coverage declaration before compacting it.
-
-For `READY`, change only `spec.md`'s top status marker to `已实现`; non-READY reruns follow the lifecycle rule above.
+For READY, set or keep only `spec.md`'s top status marker at `已实现`. Non-READY reruns restore
+`已确认`. These endpoint updates leave requirements unchanged.
 
 ## User handoff
 
-Start with the actual change against the accepted approach, including material deviations or limitations.
-When the user needs to operate the result to assess it, include the shortest useful entry point or usage
-example with its expected result. Otherwise a clear explanation of the change is sufficient. Do not invent
-access or claim an unperformed user test.
-Report the verdict, evidence summary, material limitations and receipt link. Report any blockers and next actions.
-Keep any approval request specific to the next step. For READY, report archive pending. When closure is requested, propose archiving the reviewed feature as the next step.
+Lead with the actual change against the accepted approach, including material deviations and limitations.
+For hands-on assessment, give the shortest useful entry point or example and expected result.
+Never invent access or user tests. Report verdict, evidence summary, blockers and next actions.
+Link the receipt without inlining it. Limit approval requests to the next step.
+For READY, report archive pending. If closure was requested, propose archiving the reviewed feature next.
 
 ## Verdict
 
-- `READY`: L1 passes, applicable L2/L3 are evidence-backed PASS or an allowed explicit `N/A`, all applicable acceptance verification passes, no blocking current-truth issue remains, and the delivery receipt is complete. Explicitly nonblocking advisories are allowed.
-- `NEEDS WORK`: required checks fail, or applicable reviews, acceptance verification, or current-truth checks identify blocking, fixable findings.
-- `BLOCKED`: required context/spec is missing, required checks cannot run for an environmental/input reason,
-  the owner-supplied review package is incomplete, reviewed inputs drift after dispatch, or applicable required
-  reviewer-dispatch/execution evidence is missing in a way that prevents a reliable verdict.
+- `READY` requires passing L1 and all applicable acceptance checks, no current-truth blocker and a complete
+  [receipt](#delivery-receipt--proof-bundle-on-disk) meeting its review requirements. Explicitly nonblocking advisories are allowed.
+- `NEEDS WORK` covers failed required checks or fixable blocking findings from reviews, acceptance
+  verification or current-truth checks.
+- `BLOCKED` covers missing required context/spec, environmental or input barriers to required checks,
+  incomplete owner-supplied review packages, post-dispatch input drift or missing required reviewer
+  dispatch/execution evidence preventing a reliable verdict.
 
 Archive the explicit candidate after the user confirms that step under
-[closure authorization](feature-archive.md#closure-authorization). Record `update pending` in the receipt
-and merge it during archive. Periodic sweep remains available.
+[closure authorization](feature-archive.md#closure-authorization). Merge recorded `update pending`
+changes during archive. Periodic sweep remains available.
 
 ## Gate Health
 
-Use the receipt's L2/L3/Drift counts for gate health. Repeated zero findings are a cost/calibration signal; inspect
-history only when the user requests calibration. Establish reviewer sensitivity with the repeatable
+Use receipt L2/L3/Drift counts. Repeated zero findings signal cost/calibration concerns.
+Inspect history only on user request for calibration. Test reviewer sensitivity with the repeatable
 [known-bad endpoint smoke](https://github.com/shrekshrek/project-workflow/blob/main/docs/examples/reviewer-mutation-smoke.md).
 
 ## Invariants
 
-- Historical specs remain archived; delivery evidence goes to the canonical receipt.
-- `已实现` is a delivery marker, not a claim that the spec is still the current product baseline; the spec's final resting place is `docs/specs/changes/archive/` (see [`feature-archive`](feature-archive.md) / [`spec-reconcile`](spec-reconcile.md)).
+- Keep historical specs archived and delivery evidence in the canonical receipt.
+- `已实现` marks delivery only. Current product behavior may change. Specs ultimately move to
+  `docs/specs/changes/archive/` (see [`feature-archive`](feature-archive.md) / [`spec-reconcile`](spec-reconcile.md)).

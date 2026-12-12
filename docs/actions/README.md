@@ -1,68 +1,37 @@
 # Workflow actions
 
-This directory is the canonical action layer for project-workflow.
-
-Each public action defines its discovery metadata, behavior and runtime references in one file. The build generates its portable skill entry from that source.
+Each action supplies its skill's discovery metadata, behavior and runtime references.
 
 ## Contract ownership
 
-Keep one normative definition for each workflow concern. Other surfaces consume that contract instead of
-copying its decision table or inventing a second gate.
+Define each rule once in its action or the shared conventions. Reviewers own assessment methods and templates own generated fields. Explanatory docs link here without adding gates.
 
-| Concern | Normative owner | Downstream use |
-|---|---|---|
-| Neutral baseline creation and already-initialized detection | [`project-init`](project-init.md) | It routes to `project-personalize` whenever project evidence or a partial/custom baseline exists |
-| Evidence-backed working agreement and its adaptation | [`project-personalize`](project-personalize.md) | Feature actions consume the resulting conventions; later objective drift belongs to `agents-md-revise` |
-| Conversation, discovery, record need, authorization, context continuity, implementation scope stop and minimum evidence | [`feature-init`](feature-init.md) | `spec-quality-check` checks the record against accepted decisions; `feature-done` compares the actual change with it |
-| Bidirectional requirements reconciliation and semantic implementation readiness | [`spec-quality-check`](spec-quality-check.md) | The spec-quality reviewer supplies the assessment method; pending accepted-contract corrections route to `spec-revise` before review |
-| Accepted-contract correction, reopening, and synchronized scope-delta handling | [`spec-revise`](spec-revise.md) | It reuses `feature-init` viability rules only when the accepted boundary changes |
-| Actual-diff completion preflight, L1/L2/L3 aggregation, current-truth decision, and delivery receipt | [`feature-done`](feature-done.md) | Reviewers consume the action-owned snapshot and never add a delivery layer |
-| Archive eligibility, current-truth merge, and physical lifecycle closure | [`feature-archive`](feature-archive.md) | It consumes the complete `feature-done` receipt and never infers READY from partial or historical fields |
-| Cross-spec conflict repair within one area (retrofit) | [`spec-reconcile`](spec-reconcile.md) | It reuses `feature-archive`'s move mechanics and current-truth discipline instead of redefining them |
-| Durable root/tier/module guidance maintenance | [`agents-md-revise`](agents-md-revise.md) | Feature actions may select or verify a placement, but do not run a convention-maintenance sweep |
-
-The action specs and Shared runtime conventions below are executable contracts. Reviewer documents own
-assessment methods, and templates own the fields materialized into
-a target project. Other `README` content, `quickstart`, `workflow`, and `spec-driven` are explanatory surfaces:
-they may summarize a rule and link to its owner, but must not become an alternative normative source.
+| Owner | Responsibility |
+|---|---|
+| [`project-init`](project-init.md) | Create a neutral baseline. Route project evidence or partial/custom baselines to `project-personalize`. |
+| [`project-personalize`](project-personalize.md) | Adapt the working agreement to project evidence. Feature actions follow it. |
+| [`feature-init`](feature-init.md) | Discovery, record need, authorization, context, scope stops and minimum evidence. |
+| [`spec-quality-check`](spec-quality-check.md) | Reconcile requirements both ways and assess readiness. Route pending corrections to `spec-revise` before review. |
+| [`spec-revise`](spec-revise.md) | Correct or reopen accepted contracts and synchronize scope changes. Reuse `feature-init` viability rules only for changed boundaries. |
+| [`feature-done`](feature-done.md) | Compare actual changes with the accepted record, aggregate L1/L2/L3 on one snapshot, decide current-truth impact and issue the receipt. |
+| [`feature-archive`](feature-archive.md) | Require a complete current READY receipt, merge current truth and close the lifecycle. |
+| [`spec-reconcile`](spec-reconcile.md) | Repair conflicts within one area using `feature-archive` move and current-truth rules. |
+| [`agents-md-revise`](agents-md-revise.md) | Maintain root, tier and module guidance as conventions drift. Feature actions only select or verify placement. |
 
 ## Architecture risk routing
 
-The normal feature lifecycle owns product/application architecture work:
+Keep product architecture in the feature lifecycle. For architecture work, `feature-init` consults [`architecture-design`](../architecture-design.md). Follow the [confirmed step and handoff](feature-init.md#implementation-scope-stop). At delivery, `feature-done` and L2/L3 apply the existing boundary, convention and spec checks.
 
-- At planning, architecture-shaped work stays in `feature-init` and conditionally reads
-  [`architecture-design`](../architecture-design.md); ordinary work skips it.
-- During implementation, follow the [confirmed step and handoff](feature-init.md#implementation-scope-stop).
-- At delivery, `feature-done` compares the actual change with the accepted boundary and L2/L3 apply their
-  existing convention/spec contracts.
-
-Architecture review requires an accepted durable boundary signal. Tiny local work, ordinary same-boundary
-implementation detail, speculative future concerns, and file/test/line counts remain on their normal paths.
+Architecture review requires an accepted durable boundary. Local or same-boundary work, speculation and file, test or line counts do not trigger it.
 
 ## Shared runtime conventions
 
-Single authoritative home for rules that several actions need. Action specs and runtime skills cite this section instead of restating it.
-
-- Only the caller commits changes made by setup, planning, spec checks, revision, reconciliation or archive.
-- **Project documentation**: when creating or updating project documents, follow [feature-init's writing and maintenance rules](feature-init.md#document-updates-and-context). Apply them to the documents involved in the task; this does not authorize a documentation-wide cleanup.
-- **Reference reading**: read the current action fully; load supporting references only when applicable. For `feature-done` and `project-personalize`, only the reviewer reads its role instructions unless the main session performs the allowed fallback. For a named section, read from its heading through its children, stopping at the next equal/higher heading; fragments do not slice files automatically. Do not recursively load links or pre-read later actions. Reuse unchanged context; fresh reviewers read their selected role and supporting inputs.
-- **Feature directory resolution**: a feature lives in `docs/specs/changes/<NNN>-<slug>/`. Resolve an explicit slug/number/path to its matching active directory. For an empty or `current` argument, reuse the feature unambiguously selected in the current conversation; otherwise use the sole active candidate. Ask when the selection is missing or ambiguous. Exclude `archive/`. An action's explicit sweep mode selects a candidate set instead of one feature.
-- **NNN numbering**: three digits, one global sequence shared by the active tree and `archive/`; next number = max across both + 1 (zero-padded, `001` when empty). Archived numbers are never reused.
-- **Skill resources**: follow the entry’s links to the shared docs, templates and scripts in `project-init/resources/`. Resolve project files against the target repository. If a required bundled file is missing, report an incomplete installation.
-- **Project planning gaps**: During onboarding or feature discovery, check known project specs, accepted ADRs and any relevant Blueprint decision when a shared rule is unclear. If multiple features would otherwise guess at the same rule, name the open decision, affected features and what Blueprint could clarify. Recommend bounded planning with `plan-project` and use the user's authorization before starting it. Once decided, reference the owning document and propose the next step under the [feature workflow](feature-init.md#implementation-scope-stop).
-- **Declarable surface**: a new persistent state, API, role, workflow, management surface, queue, runtime component, contract, migration, authorization rule, release boundary, or durable responsibility boundary. Internal structure that preserves the accepted behavior — a new class, helper, module split or refactor with no new external or durable consequence — is not a declarable surface and follows ordinary implementation rules. Each action applies its own rule to this population: planning requires a current need and affected actor, owner or consumer; delivery requires prior declaration; revision treats an undeclared surface as a scope delta.
-- **Verification escalation**: a matrix, E2E and a repository-wide/release suite are independent escalation options, never a package. Use only the necessary type at its narrowest useful scope, and only when cheaper evidence cannot prove a distinct remaining risk or a project/release requirement selects it. Record presence, size, file count and step count are not escalation reasons.
-
-| Action | Purpose |
-|---|---|
-| [`project-init`](project-init.md) | Inspect the target and complete neutral setup or hand off to existing-project adaptation |
-| [`project-personalize`](project-personalize.md) | Establish or adapt project-workflow from repository evidence |
-| [`feature-init`](feature-init.md) | Clarify the change and create, reuse or omit its record |
-| [`spec-quality-check`](spec-quality-check.md) | Reconcile accepted requirements and check an actionable record before implementation |
-| [`spec-revise`](spec-revise.md) | Correct and synchronize a materially wrong accepted contract |
-| [`feature-done`](feature-done.md) | Validate the actual delivery, aggregate applicable review, and write the delivery receipt |
-| [`feature-archive`](feature-archive.md) | Close delivered features: merge durable conclusions into current truth, move directories to `docs/specs/changes/archive/` (default sweep mode) |
-| [`spec-reconcile`](spec-reconcile.md) | Repair conflicts across accumulated specs in one area (retrofit tool): pick source of truth, mark and archive losing specs |
-| [`agents-md-revise`](agents-md-revise.md) | Refresh evidence-backed project conventions and their placement |
-
-Architecture work remains part of `feature-init` and conditionally reads the shared [`architecture-design` guidance](../architecture-design.md).
+- Only the caller commits setup, planning, spec checks, revision, reconciliation or archive changes.
+- Apply [writing and maintenance rules](feature-init.md#document-updates-and-context) only to project documents in scope.
+- Read the full action. Load applicable references only. For section links, read through all child headings to the next peer or higher heading. Never preload later actions or recursively follow links. Reuse unchanged context. Fresh reviewers read their role and inputs. In `feature-done` and `project-personalize`, only reviewers read role instructions unless the main session performs an allowed fallback.
+- Resolve a slug, number or path under `docs/specs/changes/<NNN>-<slug>/`, excluding `archive/`. For no argument or `current`, prefer the conversation's unambiguous selection, otherwise the sole active candidate. Ask if missing or ambiguous. Explicit sweeps select a set.
+- **NNN numbering** uses the highest active or archived number plus one, padded to three digits. Start at `001`. Never reuse archived numbers.
+- Follow entry links into `project-init/resources/`. Report missing required resources as an incomplete installation. Resolve project files against the target repository.
+- **Project planning gaps** during onboarding or discovery warrant checking specs, accepted ADRs and relevant Blueprint decisions. If multiple features must guess the same rule, identify the decision, affected features and what Blueprint could clarify. Recommend bounded `plan-project` work and require user authorization to start. Once settled, cite the owner and propose the [next feature step](feature-init.md#implementation-scope-stop).
+- **Declarable surface** means new persistent state, API, role, workflow, management surface, queue, runtime component, contract, migration, authorization rule, release boundary or durable responsibility boundary. An internal change preserving behavior without external or durable consequences is not a declarable surface. Planning requires a current need and affected actor, owner or consumer. Delivery requires prior declaration. Revision treats omissions as scope deltas.
+- **Verification escalation** options are independent. Use a matrix, E2E or repository-wide/release suite only at the narrowest scope needed for a distinct risk cheaper evidence cannot prove or a project/release requirement. Record presence, size, file and step counts are not escalation reasons.

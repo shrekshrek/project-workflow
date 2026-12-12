@@ -25,64 +25,8 @@ function walkMarkdown(target) {
   ));
 }
 
-const { markdownProse, inlineDestinations } = require("./lib/markdown-destinations.cjs");
-
-function splitTarget(value) {
-  const query = value.indexOf("?");
-  const hash = value.indexOf("#");
-  const indexes = [query, hash].filter((index) => index >= 0);
-  const splitAt = indexes.length > 0 ? Math.min(...indexes) : value.length;
-  const fragmentEnd = hash >= 0 && query > hash ? query : value.length;
-  return {
-    path: value.slice(0, splitAt),
-    fragment: hash >= 0 ? value.slice(hash + 1, fragmentEnd) : null,
-  };
-}
-
-function isExternal(value) {
-  return value.startsWith("/")
-    || /^[a-z][a-z0-9+.-]*:/i.test(value);
-}
-
-function headingSlug(value) {
-  return value
-    .replace(/<[^>]*>/g, "")
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[`*_~]/g, "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\p{M}_\-\s]/gu, "")
-    .replace(/\s/g, "-");
-}
-
+const { destinations, parseDestination, markdownAnchors } = require("./lib/markdown-destinations.cjs");
 const anchorCache = new Map();
-function markdownAnchors(file) {
-  if (anchorCache.has(file)) return anchorCache.get(file);
-  const anchors = new Set();
-  const counts = new Map();
-  let fence = null;
-  for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
-    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
-    if (fence) {
-      if (marker?.[0] === fence.character && marker.length >= fence.length) fence = null;
-      continue;
-    }
-    if (marker) {
-      fence = { character: marker[0], length: marker.length };
-      continue;
-    }
-    for (const match of line.matchAll(/<a\s+(?:name|id)=["']([^"']+)["'][^>]*>/gi)) anchors.add(match[1]);
-    const heading = line.match(/^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$/)?.[1];
-    if (!heading) continue;
-    const base = headingSlug(heading);
-    const seen = counts.get(base) ?? 0;
-    counts.set(base, seen + 1);
-    anchors.add(seen === 0 ? base : `${base}-${seen}`);
-  }
-  anchorCache.set(file, anchors);
-  return anchors;
-}
 
 const files = roots.flatMap(walkMarkdown);
 const missing = [];
@@ -90,17 +34,11 @@ let checked = 0;
 let checkedFragments = 0;
 
 for (const file of files) {
-  const prose = markdownProse(fs.readFileSync(file, "utf8"));
-  const references = [...prose.matchAll(/^\s*\[[^\]]+\]:\s+(<[^>]+>|\S+)/gm)].map((match) => match[1]);
-
-  for (const token of [...inlineDestinations(prose), ...references]) {
-    const angled = token.startsWith("<") && token.endsWith(">");
-    let destination = angled ? token.slice(1, -1) : token;
-    if (!destination || isExternal(destination)) continue;
-    const target = splitTarget(destination);
+  for (const token of destinations(fs.readFileSync(file, "utf8"))) {
+    let target;
     try {
-      target.path = decodeURIComponent(target.path);
-      if (target.fragment !== null) target.fragment = decodeURIComponent(target.fragment);
+      target = parseDestination(token);
+      if (!target) continue;
     } catch {
       missing.push(`${path.relative(repoRoot, file)} -> malformed URI ${token}`);
       continue;
@@ -114,7 +52,8 @@ for (const file of files) {
     }
     if (target.fragment && resolved.endsWith(".md")) {
       checkedFragments += 1;
-      if (!markdownAnchors(resolved).has(target.fragment)) {
+      if (!anchorCache.has(resolved)) anchorCache.set(resolved, markdownAnchors(fs.readFileSync(resolved, "utf8")));
+      if (!anchorCache.get(resolved).has(target.fragment)) {
         missing.push(`${path.relative(repoRoot, file)} -> ${token} (missing fragment)`);
       }
     }

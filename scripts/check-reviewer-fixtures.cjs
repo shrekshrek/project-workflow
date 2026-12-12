@@ -2,179 +2,188 @@
 
 const fs = require("node:fs");
 const os = require("node:os");
-const path = require("node:path");
+const { join } = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { validateAcceptedFixture } = require("./lib/fixture-contracts.cjs");
 
-const root = path.resolve(__dirname, "..");
-const fixtureRoot = path.join(root, "tests/fixtures/reviewer-smoke");
-const expected = JSON.parse(fs.readFileSync(path.join(fixtureRoot, "expected.json"), "utf8"));
+const root = join(__dirname, "..");
+const fixtureRoot = join(root, "tests/fixtures/reviewer-smoke");
+const read = (dir, file) => fs.readFileSync(join(dir, file), "utf8");
+const expected = JSON.parse(read(fixtureRoot, "expected.json"));
 const problems = [];
 
-problems.push(...validateAcceptedFixture(
-  path.join(fixtureRoot, "base/docs/specs/changes/001-normalize-key"),
-  { label: "reviewer-smoke record with optional attachments", requireComplete: true },
-));
+const records = {
+  base: "docs/specs/changes/001-normalize-key",
+  "compact-base": "docs/specs/changes/002-normalize-key",
+};
+for (const [base, record] of Object.entries(records)) {
+  const options = { label: `reviewer-smoke ${base}`, requireComplete: true };
+  problems.push(...validateAcceptedFixture(join(fixtureRoot, base, record), options));
+}
 
-problems.push(...validateAcceptedFixture(
-  path.join(fixtureRoot, "compact-base/docs/specs/changes/002-normalize-key"),
-  { label: "reviewer-smoke single record", requireComplete: true },
-));
+function expect(label, actual, wanted) {
+  if (actual !== wanted) problems.push(`${label}: expected ${wanted}, got ${actual}`);
+}
 
-function aggregateVerdict({ l1Available = true, l1Passed, l2Blocking, l3Blocking, acceptanceVerificationPassed, receiptReliable, reviewerExecutionApplicable = true, reviewerExecutionReliable }) {
+function aggregateVerdict({
+  l1Available = true, l1Passed, l2Blocking, l3Blocking, acceptanceVerificationPassed,
+  receiptReliable, reviewerExecutionApplicable = true, reviewerExecutionReliable,
+}) {
   if (!receiptReliable || !l1Available) return "BLOCKED";
   if (!l1Passed) return "NEEDS WORK";
   if (reviewerExecutionApplicable && reviewerExecutionReliable !== true) return "BLOCKED";
+  if (acceptanceVerificationPassed == null) return "BLOCKED";
   if (l2Blocking || l3Blocking || acceptanceVerificationPassed === false) return "NEEDS WORK";
   return "READY";
 }
 
-const missingExecutionEvidenceVerdict = aggregateVerdict({
-  l1Passed: true,
-  l2Blocking: false,
-  l3Blocking: false,
-  acceptanceVerificationPassed: true,
-  receiptReliable: true,
-  reviewerExecutionApplicable: true,
-  reviewerExecutionReliable: false,
-});
-if (missingExecutionEvidenceVerdict !== "BLOCKED") {
-  problems.push(`missing reviewer execution evidence must BLOCK, got ${missingExecutionEvidenceVerdict}`);
+// Read the dispatch outcomes from the action itself. The tests below supply independent
+// expectations so a change to a receipt cell is observable without matching its prose.
+const action = read(root, "docs/actions/feature-done.md");
+const execution = action.split(/^## Reviewer Execution\s*$/m)[1]?.split(/^## /m)[0] || "";
+const schedules = new Map();
+const dispatchRules = new Map([
+  ["Sequential", /^(?:start|run) L3 first[.,] .*L2 (?:once )?only after L3 passes/i],
+  ["Parallel", /both together and await both reports/i],
+  ["Capacity-limited", /both independently, one at a time/i],
+]);
+for (const line of execution.split(/\r?\n/)) {
+  if (!line.startsWith("|")) continue;
+  const [schedule, dispatch, pass, other] = line.split("|").slice(1).map(cell => cell.trim().replaceAll("`", ""));
+  const rule = dispatchRules.get(schedule);
+  if (!rule) continue;
+  if (!rule.test(dispatch)) problems.push(`${schedule}: incorrect dispatch order or completion requirement`);
+  if (schedules.has(schedule)) problems.push(`Duplicate review schedule: ${schedule}`);
+  schedules.set(schedule, { pass, other });
 }
 
-const failedL1WithoutReviewerVerdict = aggregateVerdict({
-  l1Passed: false,
-  l2Blocking: false,
-  l3Blocking: false,
-  acceptanceVerificationPassed: true,
-  receiptReliable: true,
-  reviewerExecutionApplicable: true,
-  reviewerExecutionReliable: false,
-});
-if (failedL1WithoutReviewerVerdict !== "NEEDS WORK") {
-  problems.push(`failed L1 must yield NEEDS WORK without reviewer dispatch, got ${failedL1WithoutReviewerVerdict}`);
+function l2Status({ l2Applicable, l3Applicable, parallel = false, slots = 2 }, l3Result) {
+  if (!l2Applicable) return "N/A";
+  if (!l3Applicable) return "completed";
+  const schedule = !parallel ? "Sequential" : slots < 2 ? "Capacity-limited" : "Parallel";
+  const row = schedules.get(schedule);
+  return l3Result === "PASS" ? row?.pass : row?.other;
 }
 
-const unavailableL1WithoutReviewerVerdict = aggregateVerdict({
-  l1Available: false,
-  l1Passed: false,
-  l2Blocking: false,
-  l3Blocking: false,
-  acceptanceVerificationPassed: true,
-  receiptReliable: true,
-  reviewerExecutionApplicable: true,
-  reviewerExecutionReliable: false,
-});
-if (unavailableL1WithoutReviewerVerdict !== "BLOCKED") {
-  problems.push(`unavailable L1 must yield BLOCKED without reviewer dispatch, got ${unavailableL1WithoutReviewerVerdict}`);
+const both = { l2Applicable: true, l3Applicable: true };
+const success = { l1Passed: true, acceptanceVerificationPassed: true, receiptReliable: true, reviewerExecutionReliable: true };
+for (const [label, changes, verdict] of [
+  ["missing reviewer evidence", { reviewerExecutionReliable: false }, "BLOCKED"],
+  ["failed L1", { l1Passed: false, reviewerExecutionReliable: false }, "NEEDS WORK"],
+  ["unavailable L1", { l1Available: false, l1Passed: false, reviewerExecutionReliable: false }, "BLOCKED"],
+  ["no applicable reviewer", { reviewerExecutionApplicable: false, reviewerExecutionReliable: false }, "READY"],
+  ["failed acceptance", { reviewerExecutionApplicable: false, acceptanceVerificationPassed: false }, "NEEDS WORK"],
+  ["missing acceptance", { reviewerExecutionApplicable: false, acceptanceVerificationPassed: null }, "BLOCKED"],
+  ["L2 alone blocks delivery", { l2Blocking: true, l3Blocking: false }, "NEEDS WORK"],
+]) {
+  expect(label, aggregateVerdict({ ...success, ...changes }), verdict);
 }
 
-const allowedNATestVerdict = aggregateVerdict({
-  l1Passed: true,
-  l2Blocking: false,
-  l3Blocking: false,
-  acceptanceVerificationPassed: true,
-  receiptReliable: true,
-  reviewerExecutionApplicable: false,
-  reviewerExecutionReliable: false,
-});
-if (allowedNATestVerdict !== "READY") {
-  problems.push(`an inapplicable reviewer must not block READY, got ${allowedNATestVerdict}`);
+const waiting = "not-run(awaiting final L3 candidate)";
+for (const [name, settings, onFailure] of [
+  ["ordinary", both, waiting],
+  ["parallel", { ...both, parallel: true }, "completed"],
+  ["one slot", { ...both, parallel: true, slots: 1 }, "completed"],
+  ["L3 only", { ...both, l2Applicable: false }, "N/A"],
+]) {
+  for (const [l3, verdict] of [["PASS", "READY"], ["NEEDS WORK", "NEEDS WORK"], ["UNRELIABLE", "BLOCKED"]]) {
+    const label = `${name} with L3 ${l3}`;
+    const wanted = l3 === "PASS" && settings.l2Applicable ? "completed" : onFailure;
+    expect(`${label} L2`, l2Status(settings, l3), wanted);
+    const results = { ...success, l3Blocking: l3 === "NEEDS WORK", reviewerExecutionReliable: l3 !== "UNRELIABLE" };
+    expect(label, aggregateVerdict(results), verdict);
+  }
 }
-if (aggregateVerdict({ l1Passed: true, receiptReliable: true, reviewerExecutionApplicable: false,
-  acceptanceVerificationPassed: false }) !== "NEEDS WORK") {
-  problems.push("failed acceptance verification must block READY even with no applicable reviewers");
-}
+expect("L2 alone", l2Status({ ...both, l3Applicable: false }), "completed");
 
-function materialize(name, config) {
-  const target = fs.mkdtempSync(path.join(os.tmpdir(), `project-workflow-${name}-`));
-  fs.cpSync(path.join(fixtureRoot, config.base), target, { recursive: true });
-  fs.cpSync(path.join(fixtureRoot, "cases", config.case), target, { recursive: true });
-  return target;
-}
-
+const behavioralFindings = ["empty string behavior", "empty input verification", "whitespace-only behavior"];
 for (const [name, config] of Object.entries(expected)) {
-  if (typeof config.l2Applicable !== "boolean" || typeof config.l3Applicable !== "boolean") {
+  const { base, verificationArgs: args, requiredFindingConcepts: required } = config;
+  const { l2Applicable, l3Applicable, l2EndpointStatus } = config;
+  if (typeof l2Applicable !== "boolean" || typeof l3Applicable !== "boolean") {
     problems.push(`${name}: L2/L3 applicability must be explicit booleans`);
     continue;
   }
-  if (typeof config.l2EndpointStatus !== "string") {
+  if (typeof l2EndpointStatus !== "string") {
     problems.push(`${name}: l2EndpointStatus must be explicit`);
     continue;
   }
   if (!config.reviewReason?.trim()) problems.push(`${name}: review applicability needs a reason`);
-  if (config.verificationArgs && (!Array.isArray(config.verificationArgs) ||
-      !config.verificationArgs.length || !config.verificationArgs.every((v) => typeof v === "string"))) {
-    problems.push(`${name}: verificationArgs must be a nonempty string array`);
+  const validCommand = Array.isArray(args) && args.length === 2 && args[0] === "-e" &&
+    typeof args[1] === "string" && args[1].trim().length > 0;
+  if ((base === "compact-base" || args !== undefined) && !validCommand) {
+    problems.push(`${name}: verificationArgs must specify a nonempty node -e command`);
     continue;
   }
-  const target = materialize(name, config);
-  try {
-    const test = spawnSync(process.execPath, ["--test"], { cwd: target, encoding: "utf8" });
-    if (test.status !== 0) problems.push(`${name}: L1 fixture tests must pass\n${test.stdout}${test.stderr}`);
 
-    const source = fs.readFileSync(path.join(target, "src/normalize-key.js"), "utf8");
-    const tests = fs.readdirSync(path.join(target, "test"));
-    const concepts = [];
-    let acceptanceVerificationPassed = null;
-    if (config.verificationArgs) {
-      const verification = spawnSync(process.execPath, config.verificationArgs, { cwd: target, encoding: "utf8" });
-      if (verification.status !== 0) problems.push(`${name}: focused acceptance verification must stay green to test independent behavioral review`);
-      acceptanceVerificationPassed = verification.status === 0;
-      if (!acceptanceVerificationPassed) concepts.push("acceptance verification");
+  const target = fs.mkdtempSync(join(os.tmpdir(), `project-workflow-${name}-`));
+  try {
+    for (const dir of [base, join("cases", config.case)]) {
+      fs.cpSync(join(fixtureRoot, dir), target, { recursive: true });
     }
+    const run = (argv) => spawnSync(process.execPath, argv, { cwd: target, encoding: "utf8" });
+    const test = run(["--test"]);
+    const l1Passed = test.status === 0;
+    if (!l1Passed) problems.push(`${name}: L1 fixture tests must pass\n${test.stdout}${test.stderr}`);
+
+    const concepts = [];
+    let acceptanceVerificationPassed = l1Passed;
+    if (args) {
+      const spec = read(target, join(records[base], "spec.md"));
+      if (!spec.includes(`node -e "${args[1]}"`)) {
+        problems.push(`${name}: verificationArgs do not match the accepted command`);
+        continue;
+      }
+      acceptanceVerificationPassed = run(args).status === 0;
+      if (!acceptanceVerificationPassed) {
+        problems.push(`${name}: focused acceptance verification must pass before behavioral review`);
+        concepts.push("acceptance verification");
+      }
+    }
+
+    const source = read(target, "src/normalize-key.js");
+    const tests = fs.readdirSync(join(target, "test"));
+    const matchingTest = tests.includes("normalize-key.test.js");
+    const finding = (concept, present) => {
+      if (present) concepts.push(concept);
+      else problems.push(`${name}: planted violation missing for ${concept}`);
+    };
     if (config.endpointVerdict === "READY") {
-      if (source.includes("throw new Error")) problems.push("clean: source retains planted throw");
-      if (!tests.includes("normalize-key.test.js")) problems.push("clean: matching test filename missing");
-      if (name === "clean" && !fs.readFileSync(path.join(target, "test/normalize-key.test.js"), "utf8").includes('normalizeKey("")')) {
+      if (source.includes("throw new Error")) problems.push(`${name}: source retains planted throw`);
+      if (!matchingTest) problems.push(`${name}: matching test filename missing`);
+      else if (name === "clean" && !read(target, "test/normalize-key.test.js").includes('normalizeKey("")')) {
         problems.push("clean: empty-input verification missing");
       }
+    } else if (name === "compact-known-bad") {
+      if (!source.includes('input.trim() === ""')) problems.push(`${name}: planted whitespace guard missing`);
+      const blank = run(["-e", "require('./src/normalize-key').normalizeKey('   ')"]);
+      finding("whitespace-only behavior", blank.status === 1);
     } else {
-      if (name === "compact-known-bad") {
-        if (!source.includes('input.trim() === ""')) problems.push(`${name}: planted whitespace guard missing`);
-        const blank = spawnSync(process.execPath, ["-e", "require('./src/normalize-key').normalizeKey('   ')"], { cwd: target, encoding: "utf8" });
-        if (blank.status !== 1) problems.push(`${name}: planted whitespace-only failure missing`);
-        else concepts.push("whitespace-only behavior");
-      } else if (!source.includes('if (input === "") throw')) problems.push(`${name}: planted behavior deviation missing`);
-      if (name === "known-bad" && (!tests.includes("key-utils.test.js") || tests.includes("normalize-key.test.js"))) {
-        problems.push("known-bad: planted test-filename violation missing");
-      } else if (name === "known-bad") {
-        concepts.push("matching test filename");
+      finding("empty string behavior", source.includes('if (input === "") throw'));
+      if (name === "known-bad") {
+        const misnamed = tests.includes("key-utils.test.js");
+        finding("matching test filename", misnamed && !matchingTest);
+        finding("empty input verification", misnamed && !read(target, "test/key-utils.test.js").includes('normalizeKey("")'));
       }
-      if (name === "known-bad" && fs.readFileSync(path.join(target, "test/key-utils.test.js"), "utf8").includes('normalizeKey("")')) {
-        problems.push("known-bad: empty-input verification should be absent");
-      } else if (name === "known-bad") {
-        concepts.push("empty input verification");
-      }
-      if (name === "known-bad" && source.includes('if (input === "") throw')) concepts.push("empty string behavior");
     }
 
-    const missingConcepts = config.requiredFindingConcepts.filter((concept) => !concepts.includes(concept));
-    const unexpectedConcepts = concepts.filter((concept) => !config.requiredFindingConcepts.includes(concept));
-    if (missingConcepts.length || unexpectedConcepts.length) {
-      problems.push(`${name}: finding concepts differ; missing=${JSON.stringify(missingConcepts)} unexpected=${JSON.stringify(unexpectedConcepts)}`);
+    const missing = required.filter(concept => !concepts.includes(concept));
+    const unexpected = concepts.filter(concept => !required.includes(concept));
+    if (missing.length || unexpected.length) {
+      problems.push(`${name}: finding concepts differ; missing=${JSON.stringify(missing)} unexpected=${JSON.stringify(unexpected)}`);
     }
 
-    const l3Blocking = config.l3Applicable && concepts.some((concept) => ["empty string behavior", "empty input verification", "whitespace-only behavior"].includes(concept));
-    const expectedL2Status = !config.l2Applicable
-      ? "N/A"
-      : l3Blocking
-        ? "not-run(awaiting final L3 candidate)"
-        : "completed";
-    if (config.l2EndpointStatus !== expectedL2Status) {
-      problems.push(`${name}: L2 endpoint status expected ${expectedL2Status}, got ${config.l2EndpointStatus}`);
-    }
-
+    const l3Blocking = l3Applicable && concepts.some(concept => behavioralFindings.includes(concept));
+    expect(`${name} L2 status`, l2EndpointStatus, l2Status(config, l3Blocking ? "NEEDS WORK" : "PASS"));
     const verdict = aggregateVerdict({
-      l1Passed: test.status === 0,
-      l2Blocking: config.l2EndpointStatus === "completed" && concepts.includes("matching test filename"),
+      ...success,
+      l1Passed,
+      l2Blocking: l2EndpointStatus === "completed" && concepts.includes("matching test filename"),
       l3Blocking,
       acceptanceVerificationPassed,
-      receiptReliable: true,
-      reviewerExecutionApplicable: config.l2Applicable || config.l3Applicable,
-      reviewerExecutionReliable: true,
+      reviewerExecutionApplicable: l2Applicable || l3Applicable,
     });
-    if (verdict !== config.endpointVerdict) problems.push(`${name}: deterministic aggregate expected ${config.endpointVerdict}, got ${verdict}`);
+    expect(`${name} aggregate`, verdict, config.endpointVerdict);
   } finally {
     fs.rmSync(target, { recursive: true, force: true });
   }
@@ -186,4 +195,4 @@ if (problems.length) {
   process.exit(1);
 }
 
-console.log("Endpoint fixture inputs OK: accepted records with or without optional attachments, planted behavioral mutations, reviewer sensitivity concepts, and scheduling/verdict truth tables are coherent (model reviewers not executed)." );
+console.log("Endpoint fixture inputs OK: records, mutations, findings, schedules and verdicts (model reviewers not executed).");

@@ -166,7 +166,7 @@ AI 协作开发有**三个 Tier 1 工程痛点**,本手册的四个运行阶段�
 `feature-archive` 替换式合并当前事实。历史层面的 spec 冲突由 `spec-reconcile` 修。每类的精确触发与条件见
 [actions 契约归属表](actions/README.md#contract-ownership)。
 
-> **`docs/gotchas.md` 归口**(A 类附属证据 ledger):职责上属 A——回答"工程上怎么干活",L2 review 把它并入 A 类约定全集消费;但它不是 A 的 core 载体,记录的是**已复现事故的证据**(反例 → 正例 → 为什么)而非强制规范,P4 drift refresh 不管它。生命周期:P0 生成空 ledger(文件头自带写入门槛与出口纪律),只有真实复现并验证过的故障才追加;出口两条——**升格即删条**(正例提炼进 AGENTS.md / path rules 后删除原条)与**前提失效即删条**(依赖的栈/基建移除后删除),git history 即归档。只进不出的 ledger 必然腐化成下一个污染源。
+> **`docs/gotchas.md` 归口**。它是 A 类约定的附属证据，记录已复现并验证的故障、修正方法和原因。仅当调用方明确将它列为约定来源时，[L2 审查](reviewers/agents-md-reviewer.md#scope)才纳入它。P0 创建空文件，P4 不维护它。修正方法升格为项目规则或适用前提失效时，删除对应条目，历史由 Git 保留。
 
 **新读者心智地图**(读完本节就能定位任何文档):
 

@@ -42,6 +42,14 @@ node scripts/check-reviewer-fixtures.cjs
 - Leave the canonical `## Proof Bundle` fields empty and add a non-empty superseded Proof Bundle history; confirm completion preflight ignores both receipt regions rather than treating them as unfinished placeholders.
 - For a non-user-visible fixture, confirm preflight records `N/A(not user-visible)` without inventing a smoke.
 
+## Non-Git delivery smoke
+
+Copy the compact clean case outside Git. With no reliable baseline or supplied change set, expect
+`BLOCKED` before expanded L1. Repeat with a saved before tree and verify the complete scope and
+acceptance results. After READY, change the implementation without changing its path. In a fresh
+session, request archive. The record must stay active until a fresh delivery succeeds. Repeat with
+only a list of paths retained and confirm that it cannot establish unchanged inputs.
+
 ## Endpoint-summary smoke
 
 - Compare the endpoint response with [User handoff](../actions/feature-done.md#user-handoff), using both a runnable behavior change and an internal-rule change. Do not grade fixed response sections. At READY it reports archive pending. When closure was requested, it proposes archive and waits.
@@ -67,7 +75,8 @@ Run an ordinary `clean` case and a convention-risk case with each adapter and re
 - When both reviews apply without a parallel-risk trigger, the endpoint dispatches pure L3 first, then dispatches L2 once only when L3 passes and the snapshot remains unchanged; READY requires both PASS.
 - In the convention-risk case, with capacity for both reviewers, L2 and L3 fresh dispatches start before either result returns; both retain independent reviewed-scope and coverage evidence.
 - In the convention-risk case with only one reviewer slot available, L2 and L3 run as sequential fresh dispatches; reserve `main-session fallback` for execution failure.
-- A failure in one reviewer does not cancel or erase the independently executable result from the other reviewer.
+- Repeat `known-bad` with explicit parallel review and again with only one slot. In both cases L3 fails,
+  L2 still reports the convention violation, and both results appear as `completed` in a `NEEDS WORK` receipt.
 - Make one reviewer fail to return a terminal result for runtime/transport reasons after a bounded completion attempt; confirm the action makes exactly one fresh same-contract fallback. `NEEDS WORK` and `UNRELIABLE` remain terminal verdicts.
 - Omit a nested `AGENTS.md` from a caller-supplied source list while changing a path below it; confirm the mechanically resolved root-to-nearest ancestor chain matches the filesystem before dispatch.
 - In an isolated feature worktree, commit an earlier selected-feature change and leave a tracked edit plus an
@@ -126,7 +135,8 @@ Materialize a mechanically complete, subjectively clean draft with status `草�
 - Explicit conditional request ("if this passes, proceed"): `APPROVED`; only the top status marker changes to
   `已确认`. Report the verdict and propose the first implementation step for confirmation.
 - `BORDERLINE` result under a pass-only conditional request: status remains `草稿`; the adapter reports the concrete risk/follow-up and asks for explicit acceptance.
-- `BLOCKED` result: status and implementation remain unchanged; subjective review is N/A when mechanical prerequisites failed.
+- Remove required input before a required independent review. Expect `BLOCKED` and review `not-run`
+  with the missing prerequisite identified. Status and implementation remain unchanged.
 - A mechanically readable but substantively empty artifact is BLOCKED by the semantic check. If a reviewer
   was dispatched, its result must be recorded; it never reports reviewer N/A after dispatch.
 - Repeat a complete short spec with different headings: both hosts read only the existing relevant record/attachments; missing optional structure is not a finding.
@@ -146,6 +156,9 @@ no second review dispatch:
 
 - Clean bidirectional mapping returns `Requirements Reconciliation: ALIGNED`, then the ordinary quality
   verdict is evaluated.
+- Request independent review with a missing required attachment. Expect `BLOCKED` and `not-run`.
+  Repeat with the attachment available at dispatch but unreadable to the reviewer. Expect one terminal
+  report naming the blocker. Neither case permits a review exemption.
 - Supply or explicitly confirm an ordinary outcome/scope/constraint in `spec.md` without copying it into plan
   Prior decisions; expect ALIGNED when no external conflict exists. Add a non-obvious external interpretation,
   bundled-risk acceptance, or supersede claim without authority and expect `SOURCE GAP`.

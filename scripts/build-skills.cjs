@@ -27,6 +27,7 @@ const resources = [
   "docs/examples/feature-record.md",
   "template",
   "scripts/relocate-markdown-links.cjs",
+  "scripts/lib/markdown-destinations.cjs",
   "scripts/materialize-project-baseline.cjs",
   "scripts/materialize-feature-artifact.cjs"
 ];
@@ -63,8 +64,8 @@ function renderEntry(name, version) {
     `Match the user's language and preserve file language. Read [the action](${resourcePath}/${file}) completely and follow [the shared conventions](${resourcePath}/${shared}).`,
   ];
   if (refs.size) {
-    lines.push("", "Use these references when the action or assigned reviewer calls for them:", "");
-    for (const ref of refs) lines.push(`- [${ref}](${resourcePath}/${ref})`);
+    lines.push("", "References as needed by the action or reviewer", "");
+    for (const ref of refs) lines.push(`- [${path.posix.basename(ref)}](${resourcePath}/${ref})`);
   }
   return lines.join("\n") + "\n";
 }

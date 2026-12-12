@@ -1,12 +1,9 @@
 # spec-quality-reviewer
 
-Check that a proposed or accepted feature record matches its requirement sources and is ready to guide
-implementation. Include existing attachments only when they help assess the feature.
-
 ## Scope
 
 Assess whether a feature record still matches its accepted requirement sources and is good enough
-to implement. Apply Requirements Reconciliation followed by Review below, whether called in the main
+to implement, including relevant attachments. Apply Requirements Reconciliation followed by Review below in the main
 session or as an independent reviewer. The calling action owns dispatch, verdict and continuation.
 
 Check whether the proposed outcomes can be delivered independently. Do not assess code-level feasibility,
@@ -23,10 +20,11 @@ Include important failure, migration and recovery behavior. Do not start a separ
 
 ## Requirements Reconciliation
 
-Use the caller's Requirements Source Map and artifact paths. An applicable ADR or project
-contract can establish a requirement. When a user supplies a spec, distinguish a proposal for review
-from a section the user explicitly accepted. Cite the relevant section or exchange. If it is missing,
-identify the missing source rather than reconstructing the conversation from memory.
+Use the caller's Requirements Source Map and artifact paths. If a required input is missing or unreadable
+after dispatch, return a blocking report naming that input under the [execution contract](README.md#reviewer-execution-contract).
+When the inputs are available, assess the authority of their contents. An applicable ADR or project contract
+can establish a requirement. Distinguish a proposal for review from a section the user explicitly accepted.
+Cite the relevant section or exchange. Never reconstruct a missing decision from memory.
 
 For a material choice recorded as agreed, check what the user saw and what their reply covered.
 Compare who is affected, which existing records change and which consumers will rely on it.
@@ -35,7 +33,8 @@ the choice the caller needs to discuss. For a correction, check the replacement 
 rule against the user's statement or a durable decision source.
 
 Before Q3-Q7, check both that requirements are recorded and that recorded behavior has a source.
-Keep trial observations, agreed expected behavior and delivery evidence distinct. A failed or unavailable
+Existing code establishes observed behavior, not user acceptance. Keep trial observations, agreed expected
+behavior and delivery evidence distinct. A failed or unavailable
 trial does not establish an agreed result. Condensed records must retain exclusions, open questions and
 limits on what the user authorized.
 
@@ -82,7 +81,8 @@ not completed delivery evidence. Keep only checks needed to prove the agreed beh
 Failed or unavailable trials leave critical questions open. Details that can safely wait, including choices
 that depend on runtime facts, do not block implementation. State known significant costs and permission limits.
 
-When the spec cites a Blueprint handoff, verify its slice, decision and contract references resolve and the
+When the spec cites a Blueprint handoff, apply the [current handoff check](../actions/feature-init.md#optional-blueprint-context).
+Verify its slice, decision and contract references resolve and the
 change stays within the accepted upstream boundary. A material contradiction or project-level impact routes
 to `spec-revise` and the upstream Blueprint; with no Blueprint reference, skip this check.
 
@@ -142,6 +142,5 @@ is not a reliable pass.
 - A material unresolved decision blocks affected implementation; a safely deferred low-level detail does not. Do not require empty chapters or reject clear prose solely for lacking template headings.
 - Changes across responsibilities, migrations and external contracts call for review; their presence alone
   does not decide the verdict.
-- If a dispatched artifact is mechanically complete but substantively mostly empty, mark the applicable Q
-  items `fail` with blocking evidence. Never return `N/A` after dispatch; the owning action alone records N/A
-  when no independent review is needed or required inputs are unavailable.
+- If a mechanically complete artifact is substantively empty, mark the applicable Q items `fail` with
+  blocking evidence.

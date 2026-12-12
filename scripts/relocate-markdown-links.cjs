@@ -1,203 +1,188 @@
 #!/usr/bin/env node
 
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
+const {
+  destinations, rewriteDestinations, parseDestination, formatDestination, markdownAnchors,
+} = require("./lib/markdown-destinations.cjs");
 
-const [fromArg, toArg] = process.argv.slice(2);
-if (!fromArg || !toArg) {
-  console.error("Usage: node relocate-markdown-links.cjs <old-directory> <new-directory>");
-  process.exit(2);
-}
-
-const fromRoot = path.resolve(fromArg);
-const toRoot = path.resolve(toArg);
-if (!fs.existsSync(toRoot) || !fs.statSync(toRoot).isDirectory()) {
-  console.error(`Archive link relocation failed: target directory does not exist: ${toRoot}`);
-  process.exit(1);
-}
-
-function walkMarkdown(root) {
-  return fs.readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
-    const fullPath = path.join(root, entry.name);
-    if (entry.isDirectory()) return walkMarkdown(fullPath);
-    return entry.isFile() && entry.name.endsWith(".md") ? [fullPath] : [];
+function walkMarkdown(root, staged = false) {
+  return fs.readdirSync(root, { withFileTypes: true }).flatMap(entry => {
+    const file = path.join(root, entry.name);
+    if (entry.isDirectory()) return walkMarkdown(file, staged);
+    if (entry.isFile() && entry.name.endsWith(".md")) return [file];
+    if (staged) throw new Error(`Expected staged Markdown file: ${file}`);
+    return [];
   });
 }
 
-function isWithin(child, parent) {
-  const relative = path.relative(parent, child);
-  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+function within(file, root) {
+  const relative = path.relative(root, file);
+  return relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
-function splitSuffix(value) {
-  const indexes = [value.indexOf("?"), value.indexOf("#")].filter((index) => index >= 0);
-  const splitAt = indexes.length > 0 ? Math.min(...indexes) : value.length;
-  return [value.slice(0, splitAt), value.slice(splitAt)];
+function mapPath(file, moves) {
+  for (const [from, to] of moves) {
+    if (within(file, from)) return path.join(to, path.relative(from, file));
+  }
+  return file;
 }
 
-function isExternalOrAnchor(value) {
-  return value.startsWith("#")
-    || value.startsWith("/")
-    || /^[a-z][a-z0-9+.-]*:/i.test(value);
-}
+const stat = file => fs.lstatSync(file, { throwIfNoEntry: false });
+const read = file => fs.readFileSync(file, "utf8");
 
-function relocateDestination(token, oldFile, newFile, missing) {
-  const angled = token.startsWith("<") && token.endsWith(">");
-  const raw = angled ? token.slice(1, -1) : token;
-  if (!raw || isExternalOrAnchor(raw)) return token;
-
-  const [relativeTarget, suffix] = splitSuffix(raw);
-  if (!relativeTarget) return token;
-
-  const oldAbsolute = path.resolve(path.dirname(oldFile), relativeTarget);
-  const finalAbsolute = isWithin(oldAbsolute, fromRoot)
-    ? path.join(toRoot, path.relative(fromRoot, oldAbsolute))
-    : oldAbsolute;
-
-  if (!fs.existsSync(finalAbsolute)) {
-    missing.push(`${path.relative(process.cwd(), newFile)} -> ${raw}`);
+function prepareBatch(docs, stage, names) {
+  const changes = path.join(docs, "specs/changes");
+  const archive = path.join(changes, "archive");
+  if (fs.realpathSync(changes) !== changes || (stat(archive) && !stat(archive).isDirectory())) {
+    throw new Error(`Expected real changes and archive directories under ${docs}`);
+  }
+  const moves = new Map();
+  for (const name of names) {
+    const from = path.join(changes, name);
+    const to = path.join(archive, name);
+    if (path.basename(name) !== name || !/^\d{3}-.+/.test(name) || !stat(from)?.isDirectory()
+        || moves.has(from) || stat(to)) throw new Error(`Invalid or occupied archive move: ${name}`);
+    moves.set(from, to);
   }
 
-  let relocated = path.relative(path.dirname(newFile), finalAbsolute).split(path.sep).join("/");
-  if (!relocated) relocated = ".";
-  if (relativeTarget.endsWith("/") && !relocated.endsWith("/")) relocated += "/";
-  const result = `${relocated}${suffix}`;
-  return angled ? `<${result}>` : result;
+  // The stage mirrors the original paths. Never apply a stale draft or edit unrelated history.
+  const edits = new Map();
+  const after = path.join(stage, "after");
+  const before = path.join(stage, "before");
+  if (within(stage, docs) || !stat(after)?.isDirectory() || !stat(before)?.isDirectory()) {
+    throw new Error("Stage before/ and after/ in a temporary directory outside the project");
+  }
+  const snapshots = new Set(walkMarkdown(before, true));
+  for (const draft of walkMarkdown(after, true)) {
+    const relative = path.relative(after, draft);
+    const file = path.join(docs, relative);
+    const snapshot = path.join(before, relative);
+    if (!["specs", "adr"].includes(relative.split(path.sep)[0]) ||
+        (within(file, changes) && file !== path.join(changes, "index.md") && mapPath(file, moves) === file) ||
+        fs.realpathSync(path.dirname(file)) !== path.dirname(file) || (stat(file) && !stat(file).isFile())) {
+      throw new Error(`Invalid archive edit: ${file}`);
+    }
+    const original = stat(file) ? read(file) : null;
+    if ((snapshots.delete(snapshot) ? read(snapshot) : null) !== original) throw new Error(`File changed since staging: ${file}`);
+    edits.set(file, { original, content: read(draft) });
+  }
+  if (snapshots.size) throw new Error(`Missing after copy for ${[...snapshots][0]}`);
+  for (const from of moves.keys()) {
+    const spec = edits.get(path.join(from, "spec.md"));
+    if (!spec?.original || !spec.content.trim() || spec.original === spec.content) {
+      throw new Error(`Missing prepared lifecycle change: ${from}/spec.md`);
+    }
+  }
+  return { moves, edits, scan: changes, archive };
 }
 
-function replaceInlineDestinations(content, relocate) {
-  const linkStart = /!?\[[^\]\n]*\]\(/g;
-  const replacements = [];
-  let match;
+// Compatibility mode: the caller already renamed a single directory.
+function afterRename(from, to) {
+  const changes = path.dirname(from);
+  const archiveMove = path.basename(changes) === "changes" && to === path.join(changes, "archive", path.basename(from));
+  if (!stat(to)?.isDirectory() || (archiveMove && (stat(from) || stat(path.dirname(to)).isSymbolicLink()))) {
+    throw new Error(`Expected completed rename into a real directory: ${to}`);
+  }
+  return { moves: new Map([[from, to]]), edits: new Map(), scan: archiveMove ? changes : to };
+}
 
-  while ((match = linkStart.exec(content)) !== null) {
-    const tokenStart = linkStart.lastIndex;
-    let cursor = tokenStart;
-    let tokenEnd = -1;
+function relocate({ moves, edits, scan, archive }) {
+  const reverse = new Map([...moves].map(([from, to]) => [to, from]));
+  const checks = [];
+  const writes = new Map();
+  const files = new Set(walkMarkdown(scan).map(file => archive ? file : mapPath(file, reverse)));
+  for (const file of edits.keys()) files.add(file);
 
-    if (content[cursor] === "<") {
-      cursor += 1;
-      while (cursor < content.length) {
-        if (content[cursor] === "\\") cursor += 2;
-        else if (content[cursor] === ">") {
-          tokenEnd = cursor + 1;
-          break;
-        } else cursor += 1;
+  for (const file of files) {
+    const output = mapPath(file, moves);
+    const staged = edits.get(file);
+    const original = staged ? staged.original : read(archive ? file : output);
+    // Existing, unrelated links in a stationary index or area document stay untouched.
+    const previous = staged && file === output ? new Set(destinations(original ?? "")) : null;
+    const updated = rewriteDestinations(staged?.content ?? original, token => {
+      const affected = file !== output || (previous && !previous.has(token));
+      let target;
+      try { target = parseDestination(token); }
+      catch {
+        if (!affected) return token;
+        throw new Error(`${file}: malformed URI ${token}`);
       }
-    } else {
-      let parentheses = 0;
-      while (cursor < content.length) {
-        const character = content[cursor];
-        if (character === "\\") {
-          cursor += 2;
-          continue;
-        }
-        if (character === "(") parentheses += 1;
-        else if (character === ")") {
-          if (parentheses === 0) {
-            tokenEnd = cursor;
-            break;
-          }
-          parentheses -= 1;
-        } else if (/\s/.test(character) && parentheses === 0) {
-          tokenEnd = cursor;
-          break;
-        }
-        cursor += 1;
+      if (!target) return token;
+      const oldPath = target.path ? path.resolve(path.dirname(file), target.path) : file;
+      const newPath = mapPath(oldPath, moves);
+      if (!affected && oldPath === newPath && !edits.has(oldPath)) return token;
+      checks.push({ output, token, newPath, fragment: target.fragment });
+      if (!target.path || (file === output && oldPath === newPath)) return token;
+      let relative = path.relative(path.dirname(output), newPath).split(path.sep).join("/") || ".";
+      if (target.path.endsWith("/")) relative += "/";
+      return formatDestination(token, relative);
+    });
+    if (original !== updated) writes.set(output, { original, updated });
+  }
+
+  function verify(preflight) {
+    const anchors = new Map();
+    for (const { output, token, newPath, fragment } of checks) {
+      const proposed = preflight && writes.has(newPath) ? writes.get(newPath).updated : undefined;
+      const physical = preflight && archive ? mapPath(newPath, reverse) : newPath;
+      if (proposed === undefined && !fs.existsSync(physical)) {
+        throw new Error(`missing local targets: ${output} -> ${token}`);
+      }
+      if (fragment && newPath.endsWith(".md")) {
+        if (!anchors.has(newPath)) anchors.set(newPath, markdownAnchors(proposed ?? read(physical)));
+        if (!anchors.get(newPath).has(fragment)) throw new Error(`missing fragment: ${output} -> ${token}`);
       }
     }
-
-    if (tokenEnd <= tokenStart) continue;
-    const token = content.slice(tokenStart, tokenEnd);
-    replacements.push([tokenStart, tokenEnd, relocate(token)]);
-    linkStart.lastIndex = tokenEnd;
   }
 
-  return replacements.reverse().reduce((updated, [start, end, replacement]) => (
-    `${updated.slice(0, start)}${replacement}${updated.slice(end)}`
-  ), content);
-}
-
-function transformOutsideInlineCode(line, transform) {
-  let masked = "";
-  let cursor = 0;
-  const backticks = /`+/g;
-  const spans = [];
-
-  while (cursor < line.length) {
-    backticks.lastIndex = cursor;
-    const opening = backticks.exec(line);
-    if (!opening) break;
-
-    const marker = opening[0];
-    const closingPattern = /`+/g;
-    closingPattern.lastIndex = backticks.lastIndex;
-    let closing = closingPattern.exec(line);
-    while (closing && closing[0].length !== marker.length) closing = closingPattern.exec(line);
-    if (!closing) break;
-
-    masked += line.slice(cursor, opening.index);
-    const token = `\u0000PW_INLINE_CODE_${spans.length}\u0000`;
-    spans.push([token, line.slice(opening.index, closingPattern.lastIndex)]);
-    masked += token;
-    cursor = closingPattern.lastIndex;
+  verify(true);
+  // Undo in reverse order so relocated records are restored before their directories move back.
+  const undo = [];
+  try {
+    if (archive) {
+      if (!stat(archive)) {
+        fs.mkdirSync(archive);
+        undo.push(() => fs.rmdirSync(archive));
+      }
+      for (const [from, to] of moves) {
+        if (stat(to)) throw new Error(`Archive destination occupied: ${to}`);
+        fs.renameSync(from, to);
+        undo.push(() => fs.renameSync(to, from));
+      }
+    }
+    for (const [file, { original, updated }] of writes) {
+      if (original === null) {
+        const fd = fs.openSync(file, "wx");
+        undo.push(() => fs.unlinkSync(file));
+        try { fs.writeFileSync(fd, updated); } finally { fs.closeSync(fd); }
+      } else {
+        if (!stat(file)?.isFile() || read(file) !== original) throw new Error(`File changed during relocation: ${file}`);
+        undo.push(() => { if (read(file) !== original) fs.writeFileSync(file, original); });
+        fs.writeFileSync(file, updated);
+      }
+    }
+    verify(false);
+  } catch (error) {
+    for (const restore of undo.reverse()) {
+      try { restore(); } catch (failure) { console.error(`Archive recovery failed: ${failure.message}`); }
+    }
+    throw error;
   }
-
-  masked += line.slice(cursor);
-  let output = transform(masked);
-  for (const [token, original] of spans) output = output.split(token).join(original);
-  return output;
+  console.log(`Archive links OK: ${moves.size} moves, ${checks.length} destinations checked, ${writes.size} files updated.`);
 }
 
-function transformMarkdown(content, transform) {
-  let fence = null;
-  return content.match(/[^\n]*\n|[^\n]+$/g)?.map((line) => {
-    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
-    if (fence) {
-      const closing = line.match(/^ {0,3}(`{3,}|~{3,})[ \t]*(?:\r?\n)?$/)?.[1];
-      if (closing?.[0] === fence.character && closing.length >= fence.length) fence = null;
-      return line;
-    }
-    if (marker) {
-      fence = { character: marker[0], length: marker.length };
-      return line;
-    }
-    return transformOutsideInlineCode(line, transform);
-  }).join("") ?? content;
+const args = process.argv.slice(2);
+try {
+  if (args[0] === "--archive" && args.length >= 4) {
+    relocate(prepareBatch(fs.realpathSync(args[1]), fs.realpathSync(args[2]), args.slice(3)));
+  } else if (args.length === 2 && args[0] !== "--archive") {
+    relocate(afterRename(path.resolve(args[0]), path.resolve(args[1])));
+  } else {
+    console.error("Usage: relocate-markdown-links.cjs --archive <docs> <stage> <feature>... | <old-dir> <new-dir>");
+    process.exitCode = 2;
+  }
+} catch (error) {
+  console.error(`Archive link relocation failed: ${error.message}`);
+  process.exitCode = 1;
 }
-
-const plannedWrites = [];
-const missing = [];
-let linksSeen = 0;
-let linksChanged = 0;
-
-for (const newFile of walkMarkdown(toRoot)) {
-  const relativeFile = path.relative(toRoot, newFile);
-  const oldFile = path.join(fromRoot, relativeFile);
-  const original = fs.readFileSync(newFile, "utf8");
-
-  const relocate = (token) => {
-      linksSeen += 1;
-      const relocated = relocateDestination(token, oldFile, newFile, missing);
-      if (relocated !== token) linksChanged += 1;
-      return relocated;
-  };
-
-  const updated = transformMarkdown(original, (prose) => {
-    const referencesRelocated = prose.replace(/^(\s*\[[^\]]+\]:\s+)(<[^>]+>|\S+)(.*)$/gm,
-      (match, prefix, token, suffix) => `${prefix}${relocate(token)}${suffix}`);
-    return replaceInlineDestinations(referencesRelocated, relocate);
-  });
-
-  if (updated !== original) plannedWrites.push([newFile, updated]);
-}
-
-if (missing.length > 0) {
-  console.error("Archive link relocation failed; missing local targets:");
-  for (const item of [...new Set(missing)]) console.error(`- ${item}`);
-  process.exit(1);
-}
-
-for (const [file, content] of plannedWrites) fs.writeFileSync(file, content);
-
-console.log(`Archive links OK: ${linksSeen} Markdown destinations processed, ${linksChanged} relocated.`);
