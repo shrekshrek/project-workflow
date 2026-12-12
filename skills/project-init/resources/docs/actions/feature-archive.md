@@ -6,7 +6,8 @@ description: "Close READY features by merging durable conclusions into current t
 # feature-archive
 
 Close a delivered feature by merging durable conclusions into the product documentation and moving the
-whole feature directory out of the active tree. Archived records remain available as read-only history.
+whole feature directory out of the active tree. Preserve archived history, allowing only link destination
+updates when a referenced feature moves.
 
 ## Use When
 
@@ -45,14 +46,25 @@ archive invocation supplies that confirmation. A commit, push or PR submission a
    and intact receipt/status outputs suffice. Across tasks in Git, the reviewed commit must resolve
    and the recorded outputs must be intact. A later commit containing a dirty-worktree receipt cannot
    establish that identity. A newer branch head alone does not invalidate an immutable reviewed commit.
-   Outside Git compare the explicit reviewed inputs. If the receipt is incomplete or invalid, the verdict
+   Outside Git, verify content and scope against the [reviewed input snapshot](feature-done.md#completion-preflight).
+   If no reliable comparison is possible, rerun delivery before archiving. If the receipt is incomplete or invalid, the verdict
    is not READY, or the reviewed state cannot be verified, leave the candidate active and route back
    to `feature-done`. A valid receipt carries its checks and reviews into archive.
 3. For each candidate, draft the durable present-tense facts, lifecycle status changes, archive note, and optional index update without applying them. A stable READY receipt proves the historical delivery, not today's product behavior: validate every pending current-truth fact against present implementation evidence, current domain documents, and later active/successor changes. Do not merge a stale fact merely because the old receipt remains valid. If pruning still leaves independently changing responsibilities in one document, finish an otherwise unambiguous archive and report a nonblocking restructuring proposal; uncertain fact ownership remains a user question. Do not bundle the restructuring into the archive unless the user authorized it. Stop on unresolved supersession or contradiction with an Accepted ADR until the governing decision is resolved.
-4. Rename the directory on the filesystem, including untracked files. Run [the bundled link relocator](../../scripts/relocate-markdown-links.cjs) with `<old-dir> <new-dir>` so links within the feature stay local and links to other files keep their targets.
-   If any target is missing or relocation fails, move the directory back and stop before applying
-   the prepared edits.
-5. Apply the prepared current-truth, final-status, archive-note, governing-ADR, and optional index updates.
+4. Apply the [archive batch](#archive-batch) once for the complete approved set.
+
+## Archive batch
+
+In a fresh temporary directory outside the project, stage only the affected Markdown files under
+`before/` (unchanged originals) and `after/` (prepared updates). Mirror paths relative to `docs/`,
+using pre-move paths and links. New documents need only an after copy. Include each selected
+`spec.md` with its final lifecycle entry, current-truth changes, and any approved ADR or index updates.
+
+Run [the bundled link relocator](../../scripts/relocate-markdown-links.cjs) with
+`--archive <docs-directory> <temporary-directory> <NNN-slug> [<NNN-slug> ...]` before any rename.
+It checks the batch, moves whole directories including untracked files, redirects incoming links in
+`specs/changes/` (including archived records and the index), applies the edits and checks affected links.
+On failure it restores the batch. Stop and inspect any reported recovery failure before retrying.
 
 ## Current-Truth Document Discipline
 
@@ -72,5 +84,5 @@ archive invocation supplies that confirmation. A commit, push or PR submission a
 
 - Confirm current truth reflects present behavior under the document discipline above.
 - Confirm each archived directory is at its expected path, its spec has the final status, and superseded specs link their successor.
-- Confirm every local Markdown link in each archived directory resolves after relocation; do not report the archive complete with broken ADR, domain-doc, sibling, or reference-style links.
+- Confirm every local Markdown link in each moved directory and all redirected incoming links resolve after the final move and edits.
 - Report which documents were touched, which features were archived, and any ADR follow-ups.

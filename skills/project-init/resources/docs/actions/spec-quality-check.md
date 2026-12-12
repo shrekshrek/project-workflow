@@ -23,11 +23,9 @@ include the exact user statement or stable accepted source, the replacement and 
 
 ## Requirements Reconciliation
 
-Apply the [reviewer method](../reviewers/spec-quality-reviewer.md#requirements-reconciliation) to compare
-sources with the proposed record in both directions. The transient source map is just the necessary source
-references, not a new persisted artifact. Report `ALIGNED`, `MISMATCH` or `SOURCE GAP`; a material mismatch or
-source gap blocks the affected implementation. Existing code proves what happens, not what the user accepted.
-A recorded experiment is evidence; it is not automatically an acceptance decision.
+Keep only the necessary references in a transient source map. Apply the
+[reviewer method](../reviewers/spec-quality-reviewer.md#requirements-reconciliation) and report its status.
+Only `ALIGNED` can proceed to approval.
 
 ## Checks
 
@@ -47,11 +45,9 @@ when the change affects security/authorization, data migration, shared contracts
 release/recovery boundaries requiring independent judgment. Simple well-understood work does not require
 another review merely because it has a spec. Reconciliation remains required when independent review is N/A.
 
-Dispatch only after required inputs and source decisions are available, under the shared
-[reviewer execution contract](../reviewers/README.md#reviewer-execution-contract). Record applicable review
-execution truthfully, including whether it ran as an independent dispatch or in the main session; missing
-required execution blocks `APPROVED`. Do not dispatch a reviewer to invent a missing
-user decision. Review the affected boundary, not every project document or unrelated historical decision.
+Missing required inputs or source decisions yield `BLOCKED` before dispatch. Record any required review
+as `not-run` with the reason. Otherwise follow the [reviewer execution contract](../reviewers/README.md#reviewer-execution-contract)
+for the affected scope and record independent or main-session execution. A reviewer cannot supply a user decision.
 
 ## Verdict and continuation
 
