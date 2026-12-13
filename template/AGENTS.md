@@ -18,14 +18,12 @@ This file is the cross-tool source of truth for working in this repository. Keep
 
 ## Change Workflow
 
-- Propose one development step and its visible result. Wait for the user to agree, then complete that step and report back. Use bounded, authorized trials for consequential unknowns; distinguish observations from agreed expectations.
-- Use `feature-init` when acceptance, handoff, current-truth updates or material risk need a record. Reuse an active record or start with one `spec.md`. For a simple local fix, omit the feature record and report the relevant checks.
-- Link to an existing diagram when it already explains the decision. For a new diagram, use Archify if installed when the user wants clickable nodes, traceable paths, or interactive HTML.
-- Embed a diagram when possible in the document that answers the reader’s question. Use the relevant Blueprint document for shared plans, the feature’s `spec.md` or `design.md` for feature behavior, an ADR for the reasons behind an architecture decision, and `docs/specs/<area>.md` for current product behavior. Generate and validate standalone diagrams in a temporary directory outside the project, then copy the final HTML and its editable source beside that document and link to the HTML with a relative path.
-- Resolve current behavior from `docs/specs/` and the selected active feature; exclude `docs/specs/changes/archive/` unless tracing history.
-- Batch document updates at conclusions, before implementation and at handoffs. Follow feature-init’s document-maintenance rule: update the current contract in place, condense superseded prose, and preserve decisions, exclusions, permission limits and evidence boundaries; do not interrupt every exchange or reset context for bookkeeping.
-- Handle ordinary implementation details within the confirmed step. If the step changes, explain the impact and agree on the revision. Use `spec-revise` to update an accepted record.
-- Match checks and independent review to actual risk and project requirements, not the number of documents. A failed test with unchanged requirements calls for repair, not lower expectations.
+- Propose one development step and its visible result. Wait for the user to agree, then complete that step and report back. Wait again before the next step. Use bounded, authorized trials for consequential unknowns. Separate observations from agreed expectations.
+- Handle ordinary details within the step. If it changes, pause, explain the impact and agree on a revision. Update accepted records through `spec-revise`.
+- Use `feature-init` for tracked acceptance, handoff, durable changes or material risk. Reuse an active record or start with one `spec.md`. For a local fix restoring agreed behavior without those needs, skip the record and report checks.
+- Read current behavior in `docs/specs/` and the active feature. Consult `docs/specs/changes/archive/` only for history. Keep shared plans in Blueprint, feature details in `spec.md` or `design.md`, architecture rationale in ADRs and current facts in area docs.
+- Batch edits at conclusions, before implementation and at handoff. Update in place, condense superseded text and preserve decisions, exclusions, permissions and evidence limits. Avoid bookkeeping interruptions or context resets.
+- Link existing diagrams or embed new ones at their owner. For interactive HTML, clickable nodes or traceable paths use Archify if installed. Generate and validate standalone diagrams outside the project in a temporary directory, then put HTML and editable source beside the owner and link relatively.
 
 ## Working Rules
 
@@ -33,29 +31,16 @@ This file is the cross-tool source of truth for working in this repository. Keep
 - Preserve unrelated user changes.
 - Prefer existing project commands and conventions over invented defaults.
 - Keep generated files and historical artifacts unchanged unless the task explicitly targets them.
-- Follow KISS: choose a clear, coherent solution by balancing correctness, implementation and verification cost, compatibility, and maintenance. A justified refactor may be simpler overall than a smaller patch. Keep the accepted scope; use feature-init for material trade-offs.
-- For domain-rich code, prefer domain-oriented modules and consistent language across specs, code, APIs, and tests.
-- Respect established module boundaries: keep behavior and invariants with their owner, and use public interfaces instead of another module's internals.
-- Create nested `AGENTS.md` only for a durable rule that applies to a clear subtree, materially differs from
-  inherited guidance, and is costly or unsafe to infer repeatedly. Keep cross-project rules at root, prefer one
-  tier rule over duplicated sibling-module files, and keep nested files difference-only. Do not create them for
-  directory symmetry, line-count reduction, feature/product semantics, temporary instructions, or decisions
-  better owned by a feature record/ADR or mechanical lint/test. If this project adopts nested Claude aliases,
-  each matching `CLAUDE.md` contains exactly `@AGENTS.md` plus one newline.
-- Keep verification sufficient for declared behavior, material risks, and applicable project/release
-  conventions. Prefer clear existing tests, consolidate redundant coverage, and remove tests for superseded
-  behavior while preserving relevant regression coverage.
-- During implementation run focused checks for the changed boundary. Before delivery, select the final check
-  population from the feature's proof obligations, actual changed scope, shared-surface impact, and applicable
-  project/release conventions. Run a repository-wide or release suite only when one of those inputs requires
-  it, and execute each unchanged final evidence source once. Update necessary documentation before the final
-  affected checks; do not rerun a focused check separately when unchanged final evidence subsumes it.
-- Start with the cheapest useful evidence and expand only for remaining risk; a blocking low-cost failure stops
-  unrelated expensive checks until repaired. Matrix, E2E and repository-wide suites are independent options,
-  not a package; use only a necessary type and narrow scope. Before a long, paid, external or opaque check, explain the scale,
-  cost/permission, observable progress and restart consequence, and use a smaller canary when it can answer first.
-  Report progress from observable facts, never invented percentages.
-- Cite concrete evidence when a required check cannot run.
+- Keep solutions simple. Weigh correctness, compatibility, maintenance, implementation and verification costs. A refactor can be simpler than a patch. Stay in scope and use `feature-init` for material tradeoffs.
+- When domain boundaries are clear, prefer organizing modules by domain. Keep behavior with its owning module and use public interfaces. For domain-rich work, align terminology across specs, code, APIs and tests.
+- Keep project-wide rules at root and shared tier rules at that tier. Add nested `AGENTS.md` only for durable subtree differences costly or unsafe to infer. State only differences. Skip temporary or cosmetic guidance. Prefer specs, ADRs or mechanical checks where they own the decision. Adopted `CLAUDE.md` aliases contain exactly `@AGENTS.md` and one newline.
+
+## Verification
+
+- Match checks and independent review to actual risk and project requirements, regardless of document count. Reuse clear tests and consolidate duplicates. Retire obsolete expectations, retaining regression coverage. Fix code when agreed behavior is unchanged.
+- Focus on the changed boundary during implementation. Update docs before final checks. Cover accepted behavior, actual changes, shared impact and project/release requirements. Run each unchanged check once, reusing broader evidence that covers it.
+- Start with the cheapest useful evidence. A blocking failure stops unrelated expensive checks. Matrix, E2E and repository-wide suites are independent options, not a package. Expand only for remaining risk or an applicable requirement.
+- Before a long, paid, external, opaque, high-volume or restart-costly run, explain scale, cost, permissions, observable progress and restart consequences. Prefer a small canary when sufficient. Report observable facts and cite evidence for unavailable checks.
 
 ## Boundaries
 

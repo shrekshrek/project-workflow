@@ -68,6 +68,14 @@ for (const roleFile of fs.readdirSync(path.join(root, "docs/reviewers"))) {
 for (const [name, sections] of Object.entries(sectionsByAction)) {
   const file = `${name}/SKILL.md`;
   const content = fs.readFileSync(path.join(skillRoot, file), "utf8");
+  const source = fs.readFileSync(path.join(root, "docs/actions", name + ".md"), "utf8");
+  const end = source.indexOf("\n---\n");
+  const metadata = source.slice(4, end);
+  const body = source.slice(end + 5).trimStart();
+  if (!content.startsWith("---\n" + metadata + "\nmetadata:") ||
+      fs.readFileSync(path.join(skillRoot, "project-init/resources/docs/actions", name + ".md"), "utf8") !== body) {
+    problems.push(file + ": preserve discovery metadata in the entry and the exact action body in resources");
+  }
   const direct = new Set([...links(file, content)].map(ref => path.posix.relative("project-init/resources", ref)));
   const canonical = `docs/actions/${name}.md`;
   const roles = (rolesByAction[name] || []).map(role => `docs/reviewers/${role}.md`);

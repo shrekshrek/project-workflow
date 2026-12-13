@@ -70,7 +70,7 @@ owner. Nested guidance states differences only; never create it for directory sy
 
 ## Reviewer Execution
 
-When the auditor boundary applies, follow the canonical [reviewer execution contract](../reviewers/README.md#reviewer-execution-contract) and report `Reviewer execution` with role, mode, status, and observed reason. Missing required execution evidence is blocking and prevents convention edits from being applied.
+For an applicable audit, follow the [reviewer execution contract](../reviewers/README.md#reviewer-execution-contract) before applying edits.
 
 ## Invariants
 

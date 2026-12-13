@@ -39,7 +39,7 @@ function localReferences(file, content) {
     .map(target => path.posix.join(path.posix.dirname(file), target));
 }
 
-function renderEntry(name, version) {
+function renderAction(name, version) {
   const file = `docs/actions/${name}.md`;
   const source = fs.readFileSync(path.join(root, file), "utf8");
   const metadata = source.match(/^---\nname: ([\w-]+)\ndescription: ("[^\n]+")\n---\n/);
@@ -67,7 +67,7 @@ function renderEntry(name, version) {
     lines.push("", "References as needed by the action or reviewer", "");
     for (const ref of refs) lines.push(`- [${path.posix.basename(ref)}](${resourcePath}/${ref})`);
   }
-  return lines.join("\n") + "\n";
+  return { entry: lines.join("\n") + "\n", body: source.slice(metadata[0].length).trimStart() };
 }
 
 function build(output) {
@@ -94,14 +94,23 @@ function build(output) {
   const resourceDir = path.join(ownerDir, "resources");
   fs.mkdirSync(ownerDir, { recursive: true });
   fs.copyFileSync(path.join(root, "LICENSE"), path.join(ownerDir, "LICENSE"));
+  const entries = new Map();
   for (const file of files) {
     const target = path.join(resourceDir, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.copyFileSync(path.join(root, file), target);
+    const action = actions.find(name => file === `docs/actions/${name}.md`);
+    if (action) {
+      const { entry, body } = renderAction(action, version);
+      entries.set(action, entry);
+      fs.writeFileSync(target, body);
+    } else {
+      fs.copyFileSync(path.join(root, file), target);
+    }
   }
   for (const name of actions) {
     const skill = path.join(output, "skills", name);
-    const entry = renderEntry(name, version);
+    const entry = entries.get(name);
+    if (!entry) throw new Error("Missing tracked action: " + name);
     fs.mkdirSync(skill, { recursive: true });
     fs.writeFileSync(path.join(skill, "SKILL.md"), entry);
     for (const link of entry.matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)) {

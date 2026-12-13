@@ -11,10 +11,13 @@ will do, what it affects, how you will check it, what result you will show and w
 End the turn with this proposal. Wait for the user's explicit agreement to this step in a later reply
 before writing files, running a trial or implementing. Agreement to a business rule settles that choice only.
 
+**After a local correction**, show the result. If work remains, end your reply by asking whether
+to proceed with the pending step, briefly naming the change and how you'll check it.
+
 ## Use When
 
-Assess record need on request or during discovery. Keep questions, diagnosis and discussion conversational.
-Reuse a compatible active record. Create one only for tracked acceptance, handoff, current-truth synchronization
+Keep questions, diagnosis and discussion conversational. Assess record need on request or during discovery.
+Reuse a compatible active record. Create one only for tracked acceptance, handoff, current-truth updates
 or material contract/risk protection. Skip it when outcome and acceptance are clear and none applies.
 A feature name, several files or multiple implementation steps do not by themselves require a record.
 
@@ -23,8 +26,7 @@ A feature name, several files or multiple implementation steps do not by themsel
 - Record: persistent data changes, observable defaults, limits or errors, new endpoints, permissions or scheduled jobs,
   cross-session handoff, or changes invalidating `docs/specs/`. Trace and synchronize changed durable behavior.
 
-Volume never decides. Even a one-line permission change needs a record. Resolve overlap by
-durable consequence. This action prepares records.
+Volume never decides. Even a one-line permission change needs a record. Resolve overlap by durable consequence.
 
 ## Inputs
 
@@ -59,7 +61,10 @@ in Workflow. Use `spec-revise` for accepted feature contract changes.
 
 ## Conversation and discovery
 
-Start with the actor and visible result. Check repository facts before asking. For choices affecting behavior,
+Start with one example of what the user will see or do. Use the user's terms.
+Check the project before asking. If a response, interface or location is unknown, say what needs checking.
+Never record a guess as a fact or treat approval of the visible result as approval of an implementation.
+For choices affecting behavior,
 scope, acceptance, risk or cost, explain options and your recommendation in terms the user can judge without
 technical knowledge. Weigh correctness, compatibility, maintenance, build and verification costs. Users may
 revise decisions anytime. Briefly confirm replacements and affected parties as needed. Explain any proposal
@@ -88,18 +93,25 @@ and name its actor, owner or consumer. External tracking is never a prerequisite
 
 ## Record and authorization
 
-Choose records for decision and coordination needs independently of verification depth. Avoid LIGHT/FULL or substitute labels.
+### Recording permission
+
+Decide record need independently of verification depth. Avoid LIGHT/FULL or substitute labels.
 
 - `PREVIEW` keeps assessment and discussion free of project writes and implementation changes.
-- `APPLY` updates records within the confirmed step. Recording permission alone never authorizes coding.
+- `APPLY` updates records within the confirmed step. Recording permission alone never authorizes coding. Confirm each development step separately.
+
+### Feature record
 
 Default to `docs/specs/changes/<NNN>-<slug>/spec.md` and only that file. Do not precreate empty attachments,
 evidence directories, domain docs or indexes. Use the [feature materializer](../../scripts/materialize-feature-artifact.cjs)
 with `--target`, `--number` and `--slug` for no-clobber, [NNN numbering](README.md#shared-runtime-conventions)
 and symlink safety. Confirm requests above the next number. Never reuse an older or occupied number under another slug.
 
-An active feature uses `spec.md` as its accepted record. Capture the change, rationale, constraints, exclusions,
-concrete acceptance examples, expected outcomes and eventual verification. Link unchanged current truth.
+An active feature uses `spec.md` as its accepted record. State the change, limits and exclusions once.
+Keep proposals out of agreed scope and acceptance until accepted. Check each expected outcome against
+the user's words or an accepted rule. Give independently checkable examples with the action, result and check.
+Cite applicable unchanged Blueprint decisions, current truth and ADRs by reference.
+For user-facing changes, check what the user sees and can do. A helper's return value alone cannot prove that.
 For new or explicitly reorganized records, use the template's four level-two headings in order, skipping empty
 sections. Use level three for domain topics. Vary only for explicit user/project conventions or concrete content
 or navigation needs. Never reformat readable records for consistency or reject actionable ones over headings.
@@ -108,13 +120,15 @@ Follow the [writing rules](#document-updates-and-context).
 Keep short designs in spec. Split supporting content when it materially helps reading or handoff. If a choice
 needs separate review, create or reuse a linked `design.md` before dependent implementation. Show the proposed
 path and open choices, tracing a case across workflows for ownership, permissions or recovery as needed.
-An explicit request for a separate handoff document qualifies. Reference acceptance in spec. Add settings only
-for current consumers needing different values. Use existing test locations. Long reproducible trials may live
-separately with conclusions and references in spec.
+An explicit request for a separate handoff document qualifies. Link to acceptance in spec and shared rules
+at their source. Add settings only for current consumers needing different values.
+Use existing test locations. Long reproducible trials may live separately with conclusions and references in spec.
 
 Supporting notes cannot own acceptance or delivery status. Leave `READY`, the `feature-done` receipt and its
 location, status writes and archive eligibility to lifecycle actions. Avoid duplicating them as checklist items.
 Archived directories remain history outside active execution.
+
+## Execution preview
 
 Use read-only inspection to ground the proposal. For data, permissions or automatic behavior, trace one
 concrete case: who acts on which data, who else is affected and what happens on failure. Explain what
@@ -132,10 +146,9 @@ high-volume or restart-costly run, give a short execution envelope before starti
 
 ## Document updates and context
 
-Explain actors, behavior, outcomes and failures plainly. Use technical terms for precision. Retain exact
-interfaces, field names, permissions, failure and reproduction conditions, acceptance criteria and decision
-sources. Tailor structure and detail to readers' decisions, implementation, verification and maintenance.
-Avoid filler, empty files, length quotas and splits that only hide accumulated content.
+Explain who does what, outcomes and failures plainly. Keep precise interfaces, fields, permissions,
+reproduction conditions, acceptance criteria and sources. Expand only what readers need to decide,
+implement, verify or maintain. Avoid filler, empty files, length quotas and cosmetic splits.
 
 Answer the current question first. Batch writeback at conclusions, before implementation or at handoff.
 Save a short supported summary earlier if a long discussion risks losing a decision. Preserve accepted
@@ -150,8 +163,8 @@ the response or execution log.
 
 Make current requirements, permissions, acceptance, status and next action clear without reconstructing revision history.
 Update affected sections in place. Replace obsolete plans and progress with dated reasons and evidence references.
-Preserve failures and evidence applicability. Give each current rule one owner and link elsewhere.
-Follow [feature-done](feature-done.md#completion-preflight) for receipt preservation.
+Preserve failures and evidence applicability. Give each rule one owner. Check links from the referring file.
+Preserve [receipt history](feature-done.md#receipt-history) when reopening delivery.
 
 ## Implementation Scope Stop
 
@@ -162,17 +175,17 @@ and propose a revised step for agreement.
 
 After confirmation, use [`spec-revise`](spec-revise.md) when the change revises an accepted record. Update
 a draft in place. For work without a record, reassess the [record criteria](#use-when) against the new scope.
-Preserve unaffected decisions and evidence. A correction permits work within the current authorized
-step only. An independent outcome becomes a successor/child only if the user wants it; do not automatically create a backlog.
+Preserve unaffected decisions and evidence. A correction permits work within the current authorized step only.
+An independent outcome becomes a successor/child only if the user wants it; do not automatically create a backlog.
 A failed test with unchanged requirements calls for implementation repair, not changed expectations.
 
-During a long run, report observable milestones, delays or blockers that affect the user's choices.
-If exact progress is unavailable,
+During long runs, report milestones, delays or blockers that affect decisions. If exact progress is unavailable,
 say so up front and explain what stopping would lose. Use only counts or milestones you can verify.
+For a mid-step status question, check the latest progress, answer briefly and continue only the confirmed step.
 
-After each step, show the result and evidence using a representative case. Explain any gap from the agreed
-behavior and its effect. If work remains, say what it would change, how you would check it and what
-the user would see next. End the turn there, even when checks pass.
+After each step, show the result and evidence with one example.
+Explain any gap from agreed behavior and its effect. If work remains, briefly say what comes next,
+how you'll check it and what the user will see. End the turn there, even when checks pass.
 Start the proposed next step only when the user agrees to it. An acknowledgment of the result,
 a status question or silence leaves the work paused.
 
@@ -205,15 +218,14 @@ blocks a reliable handoff, not permission to invent the decision.
 - Before delivery, let accepted obligations, actual scope and project/release conventions select the necessary
   acceptance, integration, E2E, regression and risk-specific evidence.
 
-Focused evidence is the default; follow the shared
-[verification escalation](README.md#shared-runtime-conventions) rule.
+Follow [verification escalation](README.md#shared-runtime-conventions).
 A necessary lower-cost failure stops unrelated costlier expansion unless needed
 for diagnosis or an explicitly requested full sweep; a final READY candidate still completes every applicable
 delivery obligation without lowering a failed expectation absent a confirmed behavior change.
 
 ## Outputs and validation
 
-Report results, uncertainties and next steps in the user's terms. Explain workflow details only when requested or needed for a decision.
+Flag remaining uncertainties. Omit skill names and workflow rules unless asked or needed for a decision.
 Link any record created or reused. Before handoff, verify the target, no-clobber, decision sources, agreed constraints,
-exclusions and actionable acceptance criteria. Follow the [document rules](#document-updates-and-context).
+exclusions and actionable acceptance criteria.
 Distinguish executed tests from planned tests and static fixtures.

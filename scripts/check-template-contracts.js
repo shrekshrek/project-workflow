@@ -108,6 +108,9 @@ if (walkFiles(baselineRoot).length !== 0) problems.push("staging baseline wrote 
 const applyResult = applyStaged(baselineStage, baselineRoot);
 const baselineFiles = walkFiles(baselineRoot).map((file) => path.relative(baselineRoot, file).split(path.sep).join("/"));
 const baselineAgents = fs.readFileSync(path.join(baselineRoot, "AGENTS.md"), "utf8");
+if (!/When domain boundaries are clear, prefer organizing modules by domain\b/i.test(baselineAgents)) {
+  problems.push("generated AGENTS.md must recommend domain-based modules when domain boundaries are clear");
+}
 if (/High-Blast-Radius Paths|None declared yet/.test(baselineAgents)) {
   problems.push("materialized neutral baseline must not enable or advertise the optional high-impact path guardrail");
 }

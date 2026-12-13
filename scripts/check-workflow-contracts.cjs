@@ -33,8 +33,9 @@ const forbidPatterns = (relative, entries) => {
 };
 
 // Section-only readers need the rule or a real link to its owner here.
-function checkSection(file, heading, terms, links = []) {
-  const parts = read(file).split(/^## /m).slice(1).filter(section => section.split(/\r?\n/, 1)[0] === heading);
+function checkSection(file, heading, terms, links = [], level = 2) {
+  const parts = read(file).split(new RegExp("^#{1," + level + "} ", "m"))
+    .slice(1).filter(section => section.split(/\r?\n/, 1)[0] === heading);
   if (parts.length !== 1) return problems.push(`${file}: expected one ${heading} section`);
   const content = parts[0].slice(heading.length);
   const targets = new Set(referencedDestinations(content));
@@ -56,10 +57,12 @@ const archive = "docs/actions/feature-archive.md";
 const receipt = "#delivery-receipt--proof-bundle-on-disk";
 
 checkSection("docs/actions/README.md", "Shared runtime conventions", [
+  /feature-archive` without arguments.*sweep for confirmation/i,
   "**Declarable surface**", /not a declarable surface/i, "**Verification escalation**",
   "E2E", /independent/i, /not escalation reasons/i, "**NNN numbering**", "**Project planning gaps**",
 ]);
 checkSection(planning, "Conversation and discovery", [
+  /unknown, say what needs checking/i, /never record a guess as a fact.*approval of an implementation/i,
   /authorized trial/i, /trial is not authorization/i, /options/i, /recommendation/i,
   /user can judge/i, /observed results (?:separately|distinct) from accepted expected behavior/i,
   /integrations, propose the smallest usable result first/i,
@@ -69,8 +72,24 @@ checkSection(planning, "Conversation and discovery", [
 checkSection(planning, "Record and authorization", [
   "`PREVIEW`", "`APPLY`", "docs/specs/changes/<NNN>-<slug>/spec.md", "design.md",
   /independent\w* of verification/i, /only that file/i, /do not precreate/i,
-  /execution envelope/i, /partial-result persistence/i, /canary/i,
+  /unchanged Blueprint decisions.*current truth and ADRs by reference/i, /independently checkable/i,
+  /proposals out of agreed scope and acceptance until accepted/i,
+  /each expected outcome against the user's words or an accepted rule/i,
+  /check what the user sees and can do.*return value alone cannot prove/i,
 ], ["../../scripts/materialize-feature-artifact.cjs"]);
+checkSection(planning, "Recording permission", [
+  "`PREVIEW`", "`APPLY`", /confirmed step/i, /never authorizes coding/i,
+], [], 3);
+checkSection(planning, "Execution preview", [
+  /who acts on which data/i, /long, paid, external, opaque, high-volume or restart-costly/i,
+  /execution envelope/i, /partial-result persistence/i, /canary/i,
+]);
+checkSection(planning, "Document updates and context", [
+  /each rule one owner/i, /check links from the referring file/i,
+], ["feature-done.md#receipt-history"]);
+checkSection(planning, "Outputs and validation", [
+  /omit skill names and workflow rules unless asked or needed for a decision/i,
+]);
 checkSection(planning, "Verification", [
   /before implementation[^.]*bounded trial[^.]*\.\s*Use E2E only when it is the smallest reliable/i,
   /during implementation/i, /before delivery/i,
@@ -87,12 +106,13 @@ checkSection(planning, "Inputs", [
 requirePatterns(planning, [
   ["unchanged criteria", /do not rewrite the criterion to make it pass/i],
   ["direct work does not require a record by shape", /feature name, several files or multiple implementation steps[\s\S]*do not by[\s\S]*themselves require a record/i],
-  ["record-need anchors", /No record:[\s\S]*Record:[\s\S]*Volume never decides/i],
+  ["record-need anchors", /No record:[\s\S]*Record:[\s\S]*Volume never decides.*one-line permission change needs a record/i],
   ["optional useful attachment", /Split supporting content[\s\S]*materially helps reading or handoff[\s\S]*explicit\s+request for a separate handoff document qualifies/i],
   ["single active accepted record", /active feature uses `spec\.md` as its accepted record[\s\S]*Archived directories remain history/i],
   ["step order follows dependencies and risks", /steps?[^.]*dependenc\w+[^.]*risk/i],
   ["each proposal explains the work, impact, check and what the result helps the user judge", /Before each step[^.]*what you will do[^.]*what it affects[^.]*how you will check it[^.]*what result you will show[^.]*what the user can judge from it/i],
   ["initial trial request stays read-only", /initial request is read-only[^.]*trial/i],
+  ["local corrections keep the handoff", /after a local correction[^.]*show the result.*if work remains[^.]*asking whether[^.]*pending step[^.]*how you'll check it/i],
   ["agreement is specific to this step", /End the turn with this proposal\. Wait for the user's explicit\s+agreement to this step in a later reply before writing files, running a trial or implementing[\s\S]*Agreement to a business rule settles that choice only/i],
   ["batched context-preserving updates", /Answer the current question first[\s\S]*Batch writeback[\s\S]*exclusions, unresolved questions, permission limits/i],
   ["in-place record maintenance", /without[\s\S]*reconstructing revision history[\s\S]*Update affected sections in place[\s\S]*failures and evidence applicability/i],
@@ -101,6 +121,7 @@ requirePatterns(planning, [
   ["changed step requires agreement", /new evidence changes the agreed step or its effects[^.]*pause the affected work[\s\S]*propose a revised step for agreement/i],
   ["local revision stays within the current step", /After confirmation[\s\S]*spec-revise[\s\S]*draft in place[\s\S]*record criteria[\s\S]*within the current authorized\s+step only/i],
   ["concrete example exposes effects", /who acts on which data, who else is affected and what happens on failure/i],
+  ["status during work stays within the step", /mid-step status question[^.]*check the latest progress[^.]*continue only the confirmed step/i],
   ["next step needs a user decision", /end the turn[^.]*even when checks pass\.\s+start the (?:proposed )?next step only when the user agrees\b/i],
   ["acknowledgment preserves the pause", /acknowledg(?:ment|ement)[^.]*leaves the work paused/i],
   ["repair convergence handoff", /cycling without converging[\s\S]*recommended next[\s\S]*wait for the user's decision/i],
@@ -122,7 +143,7 @@ checkSection(quality, "Requirements Reconciliation", ["`ALIGNED`"], [
   "../reviewers/spec-quality-reviewer.md#requirements-reconciliation",
 ]);
 checkSection(quality, "Checks", [/mechanical/i, /placeholder/i, /heading counts/i, /file counts/i], [
-  "../reviewers/spec-quality-reviewer.md#review",
+  "../reviewers/spec-quality-reviewer.md#scope", "../reviewers/spec-quality-reviewer.md#review",
 ]);
 checkSection(quality, "Reviewer Execution", [
   /main session/i, /independent/i, /requested/i, "security/authorization", "data migration",
@@ -131,7 +152,7 @@ checkSection(quality, "Reviewer Execution", [
 checkSection(quality, "Verdict and continuation", [
   "`APPROVED`", "`BORDERLINE`", "`BLOCKED`",
   /user has accepted the reviewed approach and authorized implementation[^.]*已确认/i,
-], ["feature-init.md#record-and-authorization"]);
+], ["feature-init.md#recording-permission"]);
 checkSection(reviewer, "Requirements Reconciliation", [
   "`ALIGNED`", "`MISMATCH`", "`SOURCE GAP`", "`missing-from-artifact`", "`unsupported-artifact`",
   "`cross-artifact-conflict`", "`superseded-remnant`", /blocking/i, /supersede/i, /replacement/i,
@@ -153,7 +174,7 @@ checkSection(revision, "Workflow", [
   /do not run[\s\S]*`spec-quality-check` against the stale artifact/i,
   /exact current user[\s\S]*normalized replacement rule[\s\S]*older rule/i,
   /conversation rules[\s\S]*identify what must change[\s\S]*resolve remaining choices[\s\S]*confirm the replacement and its effects/i,
-], [handoff]);
+], [handoff, "feature-done.md#receipt-history", "feature-init.md#record-and-authorization"]);
 requirePatterns("docs/cross-tool-methodology.md", [
   ["independent Workflow with optional Blueprint handoff", /Blueprint handoff 是可选的上游输入[\s\S]*`project-workflow` 可以独立运行[\s\S]*Workflow 不静默改写上游规划/i],
 ]);
@@ -161,7 +182,7 @@ requirePatterns("docs/cross-tool-methodology.md", [
 checkSection(reviewer, "Review", [
   /Blueprint handoff/i, /slice, decision and contract/i, /verification plan/i,
   /not completed delivery evidence/i, /circular/i, /Q7a/i,
-], ["../actions/README.md#shared-runtime-conventions", "../actions/" + handoff]);
+], ["../actions/README.md#shared-runtime-conventions", "../actions/" + handoff, "../actions/feature-init.md#execution-preview"]);
 requirePatterns(reviewer, [
   ["exclusion and ownership remnants", /excluded behavior or superseded ownership[^.]*`superseded-remnant`\.\s+preserve exceptions/i],
   ["scope of agreement", /what the user saw and what their reply covered/i],
@@ -176,7 +197,8 @@ checkSection(delivery, "Reviewer Execution", [
 ], [execution, "feature-init.md#implementation-scope-stop"]);
 checkSection(delivery, "Review Layers", [
   "L1", "L2", "L3", "not-run(L1 prerequisite)", "not-run(non-READY prerequisite)",
-], ["README.md#shared-runtime-conventions", "../reviewers/agents-md-reviewer.md", "../reviewers/spec-reviewer.md"]);
+  /accepted envelope never waives/i,
+], ["feature-init.md#execution-preview", "README.md#shared-runtime-conventions", "../reviewers/agents-md-reviewer.md", "../reviewers/spec-reviewer.md"]);
 checkSection(delivery, "Delivery Receipt (`## Proof Bundle` on disk)", [
   ...["Verdict", "Change", "Checks", "Current truth", "Next"].map(field => "- `" + field + "`:"),
   /- `Reviews`: record L2 and L3 status\. READY requires `completed` PASS with verified coverage for each applicable review and explicit `N\/A` otherwise/,
@@ -206,8 +228,7 @@ requirePatterns(delivery, [
 ]);
 checkSection(delivery, "Completion Preflight", [
   /in a Git repository, use Git to identify all changes/i,
-  /outside Git[^.]*before\/after comparison/i, /paths alone cannot/i, /rerun delivery/i,
-  /scope or baseline[^.]*`BLOCKED`/i, /without a first commit still uses the Git rule/i,
+  "### Outside Git", "### Receipt history",
   /review everything from `base` to the working tree/,
   "including Git-reported untracked paths",
   "Use `HEAD` as `base` only when all feature work is uncommitted",
@@ -217,10 +238,22 @@ checkSection(delivery, "Completion Preflight", [
   "name the ambiguous changes and ask the user",
   "before expanded L1",
 ], [handoff]);
+checkSection(delivery, "Outside Git", [
+  /outside Git[^.]*before\/after comparison/i, /scope or baseline[^.]*`BLOCKED`/i, /snapshot of content and scope/i,
+  /without a first commit still uses the Git rule/i,
+  /recheck before aggregation and archive/i, /paths alone cannot/i, /rerun delivery/i,
+], [], 3);
+checkSection(delivery, "Receipt history", [
+  /prior non-empty READY receipt/i, /immutable commit\/path/i, /reference contains the receipt/i, /non-READY reruns replace/i,
+], [], 3);
+checkSection(archive, "Closure authorization", [
+  /no argument.*wait for confirmation of the set before writing/i, /even if only one/i,
+  /named feature or a specified set confirms/i, /push or PR submission alone leaves archive pending/i,
+]);
 checkSection(archive, "Inputs", [], ["feature-done.md" + receipt]);
 checkSection(archive, "Workflow", [
   /outside Git[^.]*content and scope/i, /rerun delivery before archiving/i,
-], ["feature-done.md#completion-preflight", "#archive-batch"]);
+], ["feature-done.md#outside-git", "#archive-batch"]);
 checkSection(archive, "Archive batch", [
   "--archive", "`before/`", "`after/`", /before any rename/i, /restores the batch/i,
 ], ["../../scripts/relocate-markdown-links.cjs"]);
@@ -248,6 +281,7 @@ forbidPatterns("docs/spec-driven.md", [
 ]);
 
 checkSection("docs/reviewers/README.md", "Reviewer execution contract", [
+  /Reviewer execution.*role, mode, status and observed reason/i, /missing required execution evidence blocks/i,
   "`N/A`", "`not-run`", "`UNRELIABLE`", /independent/i, /main session/i, /read-only/i, /snapshot/i,
   /command/i, /inputs/i, /result/i, /reference/i, "`run`", "`same-task reuse`", /totals/i, /verification gap/i,
 ]);
@@ -287,7 +321,15 @@ forbidPatterns(specTemplate, [
   ["forced decision N/A", /N\/A\(no durable why\/source decision\)/i],
 ]);
 requirePatterns(specTemplate, [
+  ["unconfirmed behavior stays open", /未约定的后续行为留待核实/],
+  ["cite rules without duplicating a decision ledger", /已有规则只引用来源.*不另列决定清单/],
+  ["approval stays within scope", /确认体验不等于选定实现.*怎样验收.*别把建议当要求/],
+  ["visible acceptance even before UI exists", /用户能看到什么、能做什么.*界面尚未实现.*不能只检查返回数据/],
   ["expected and actual evidence", /预期结果[\s\S]*实际检查/],
+  ["one final receipt", /最终证据由 feature-done.*Proof Bundle.*引用/],
+]);
+forbidPatterns("template/docs/specs/_template/domain.md", [
+  ["obsolete Delta heading", /\bDelta\b/i],
 ]);
 
 for (const relative of [
