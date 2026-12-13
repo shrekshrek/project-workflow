@@ -82,7 +82,9 @@ failure that produces no final result allows one fresh attempt under the same ru
 
 ## Development
 
-Run all checks with `node scripts/check-all.cjs`. To test an unpublished build, generate an empty distribution directory and pass it to the same installer:
+Run all checks with `node scripts/check-all.cjs`. To check whether reviewers catch known defects, follow the [local reviewer tests](docs/examples/reviewer-mutation-smoke.md).
+
+To test an unpublished build, generate an empty distribution directory and pass it to the same installer:
 
 ```bash
 dist=$(mktemp -d)

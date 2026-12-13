@@ -221,8 +221,8 @@ changes during archive. Periodic sweep remains available.
 ## Gate Health
 
 Use receipt L2/L3/Drift counts. Repeated zero findings signal cost/calibration concerns.
-Inspect history only on user request for calibration. Test reviewer sensitivity with the repeatable
-[known-bad endpoint smoke](https://github.com/shrekshrek/project-workflow/blob/main/docs/examples/reviewer-mutation-smoke.md).
+Inspect history only on user request for calibration. Test reviewer sensitivity with known-bad cases
+in a local project-workflow source checkout.
 
 ## Invariants
 
