@@ -16,7 +16,10 @@ rule inside an unchanged trust and responsibility boundary does not trigger this
 
 ## Evidence and conversation
 
-Use explicit user decisions, accepted current truth/ADRs, and observed repository evidence. Generic best practice and directory names are not project decisions. Ask only questions whose answers change the outcome, approach, cost or risk; dependent decisions proceed in sequence and closely related independent choices may be grouped. When a high-impact choice needs help, present 2-3 compatible options with constraints and trade-offs, but let the user decide. Carry settled choices forward under `feature-init`'s conversation rules. Batch useful writeback at conclusions or handoffs; do not require a file update on every conversational turn. Stop only when no high-impact TODO remains or the user explicitly pauses or defers; when paused, report the blockers and do not claim handoff readiness.
+Use explicit user decisions, accepted specs/ADRs and repository evidence. Best practices and directory names alone cannot establish decisions.
+Follow `feature-init` for discussion and writeback. Sequence dependent questions and group related independent ones.
+When helpful, offer 2–3 viable options with tradeoffs. Resolve high-impact unknowns before handoff. If the user pauses
+or defers them, report the remaining blockers and withhold readiness.
 
 Work from outcomes toward structure:
 

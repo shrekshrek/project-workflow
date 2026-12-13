@@ -1,16 +1,8 @@
----
-name: spec-quality-check
-description: "Run the pre-implementation requirements-reconciliation and quality gate for a proposed or accepted feature record. Do not use for a material correction to an accepted contract; use spec-revise first."
----
-
 # spec-quality-check
-
-Canonical semantic readiness check before implementation or after a material accepted revision.
 
 ## Use When
 
-A feature record is ready to guide implementation, or the user explicitly asks to check it. The same check
-judges the record by its decision-relevant content and evidence, including linked attachments when relevant. Reuse a completed check when its decision sources and affected inputs remain unchanged. For a revision, follow [the revision validation rule](spec-revise.md#validation) to determine whether this action is needed.
+Check a record before implementation or on request. Reuse completed checks for unchanged sources and inputs. For a revision, follow [the revision validation rule](spec-revise.md#validation) to determine whether this action is needed.
 
 A pending correction to an accepted contract returns `N/A(route: spec-revise)` before mechanical checks or
 reviewer dispatch. Drafts can be edited normally. This action does not implement code or change requirements.
@@ -29,9 +21,9 @@ Only `ALIGNED` can proceed to approval.
 
 ## Checks
 
-Check meaning, not template completion. Read and apply the canonical
-[review method](../reviewers/spec-quality-reviewer.md#review), including its conditional checks, in both
-main-session and independent review. Keep assessment criteria there rather than maintaining another checklist here.
+Apply the [review scope](../reviewers/spec-quality-reviewer.md#scope) and
+[review method](../reviewers/spec-quality-reviewer.md#review), including conditional checks, in both
+main-session and independent review.
 
 Mechanical checks establish readable inputs, usable references and detect literal unresolved placeholders
 where an actual decision is needed. They cannot establish clarity or readiness from heading counts, file
@@ -59,7 +51,7 @@ for the affected scope and record independent or main-session execution. A revie
   prevents reliable implementation. State the specific gap and next useful action.
 
 A standalone check is read-only. Report content defects for revision; the check never repairs them. Return to the enclosing request under the
-[implementation authorization rule](feature-init.md#record-and-authorization). Once the user has
+[implementation authorization rule](feature-init.md#recording-permission). Once the user has
 accepted the reviewed approach and authorized implementation, an approved record can be marked `已确认`.
 
 ## Invariants

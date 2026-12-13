@@ -2,7 +2,7 @@
 name: feature-init
 description: "Plan the behavior and acceptance of one feature, including changes across modules that follow established rules. If multiple features need the same undecided rule, route that decision to Blueprint plan-project. Keep ordinary questions and diagnosis in conversation. Create or reuse a record only when acceptance or handoff needs one."
 metadata:
-  version: "5.3.0"
+  version: "5.3.1"
 ---
 
 # feature-init
@@ -12,7 +12,7 @@ Match the user's language and preserve file language. Read [the action](../proje
 References as needed by the action or reviewer
 
 - [materialize-feature-artifact.cjs](../project-init/resources/scripts/materialize-feature-artifact.cjs)
-- [feature-done.md#completion-preflight](../project-init/resources/docs/actions/feature-done.md#completion-preflight)
+- [feature-done.md#receipt-history](../project-init/resources/docs/actions/feature-done.md#receipt-history)
 - [spec-revise.md](../project-init/resources/docs/actions/spec-revise.md)
 - [spec-quality-check.md](../project-init/resources/docs/actions/spec-quality-check.md)
 - [architecture-design.md](../project-init/resources/docs/architecture-design.md)

@@ -1,8 +1,3 @@
----
-name: feature-archive
-description: "Close READY features by merging durable conclusions into current truth and archiving approved feature directories."
----
-
 # feature-archive
 
 Close a delivered feature by merging durable conclusions into the product documentation and moving the
@@ -11,13 +6,13 @@ updates when a referenced feature moves.
 
 ## Use When
 
-Use an explicit candidate when closing one delivered feature. With no argument, sweep the active
-tree and confirm the candidate set. Archive may share the delivery commit.
+Select a named delivery or propose a sweep. Archive may share the delivery commit.
 
 ## Closure authorization
 
-Run archive when the user confirms it as the current step for a named feature or sweep. An explicit
-archive invocation supplies that confirmation. A commit, push or PR submission alone leaves archive pending.
+With no argument, list eligible candidates and wait for confirmation of the set before writing,
+even if only one is active. An explicit request to archive a named feature or a specified set confirms
+that step. A commit, push or PR submission alone leaves archive pending.
 
 ## Inputs
 
@@ -46,7 +41,7 @@ archive invocation supplies that confirmation. A commit, push or PR submission a
    and intact receipt/status outputs suffice. Across tasks in Git, the reviewed commit must resolve
    and the recorded outputs must be intact. A later commit containing a dirty-worktree receipt cannot
    establish that identity. A newer branch head alone does not invalidate an immutable reviewed commit.
-   Outside Git, verify content and scope against the [reviewed input snapshot](feature-done.md#completion-preflight).
+   Outside Git, verify content and scope against the [reviewed input snapshot](feature-done.md#outside-git).
    If no reliable comparison is possible, rerun delivery before archiving. If the receipt is incomplete or invalid, the verdict
    is not READY, or the reviewed state cannot be verified, leave the candidate active and route back
    to `feature-done`. A valid receipt carries its checks and reviews into archive.

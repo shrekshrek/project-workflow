@@ -2,7 +2,7 @@
 name: project-init
 description: "Set up project-workflow in a new or existing repository. Inspect the target and complete neutral initialization or existing-project adaptation."
 metadata:
-  version: "5.3.0"
+  version: "5.3.1"
 ---
 
 # project-init

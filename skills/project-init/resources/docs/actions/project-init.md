@@ -1,8 +1,3 @@
----
-name: project-init
-description: "Set up project-workflow in a new or existing repository. Inspect the target and complete neutral initialization or existing-project adaptation."
----
-
 # project-init
 
 Default entry for setting up project-workflow in a new or existing repository.

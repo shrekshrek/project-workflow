@@ -30,7 +30,9 @@ Each review evaluates one stable owner-supplied snapshot. After relevant impleme
 review again. Only unchanged mechanical evidence may be reused under the owning action's L1 rules.
 
 Record enough execution evidence to show which role completed, or why an applicable review did not complete.
-An incomplete required review blocks the gate regardless of execution mode.
+An incomplete required review blocks the gate in any mode. For staged decisions in `project-personalize`,
+`agents-md-revise` and `spec-revise`, report `Reviewer execution` with role, mode, status and observed reason.
+Missing required execution evidence blocks applying any edits.
 When runtime or transport failure prevents a terminal result, the owning action may make exactly one fresh
 execution fallback under the same role contract. Use another independent reviewer when available, otherwise the
 main session. Execution fallback applies only when no terminal result exists.

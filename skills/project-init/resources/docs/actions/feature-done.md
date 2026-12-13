@@ -1,8 +1,3 @@
----
-name: feature-done
-description: "Run the end-of-feature gate and write the canonical delivery receipt."
----
-
 # feature-done
 
 ## Use When
@@ -41,12 +36,7 @@ with reviewers `not-run(completion preflight)` and current truth `not-run(non-RE
   without a separate commit. Note the distinction in the existing receipt, apply worktree conventions and
   cover setup changes the feature depends on. Otherwise name the ambiguous changes and ask the user.
   Other mixed features, unrelated work or an ambiguous base require isolation or a commit range.
-- **Outside Git** use the agreed scope and a reliable before/after comparison (e.g. a saved baseline
-  or supplied changes verified against files). Include additions, edits, renames and deletions.
-  If the original scope or baseline is unclear, return `BLOCKED`. Record explicit paths and retain a verifiable
-  snapshot of content and scope, excluding only endpoint-owned receipt/status edits. Recheck before aggregation
-  and archive. Paths alone cannot prove unchanged content. If identity becomes unverifiable, rerun delivery.
-  A repository without a first commit still uses the Git rule.
+- For non-Git projects, establish the [snapshot](#outside-git) before judging scope.
 - **Blueprint.** For dependent records, recheck the [current handoff](feature-init.md#optional-blueprint-context)
   on resumption or input changes. Unresolved authority blocks affected delivery.
 - **Scope.** Compare actual changes to responsibilities and important behavior with agreed behavior, constraints
@@ -64,6 +54,17 @@ with reviewers `not-run(completion preflight)` and current truth `not-run(non-RE
 - **User flow.** Test an agreed flow first when quick and likely to expose important failures.
   Failure returns `NEEDS WORK`. Count a pass as L1 evidence, rerunning only if relevant inputs change.
   Continue with the artifact's ordered Verification.
+
+### Outside Git
+
+Outside Git use the agreed scope and a reliable before/after comparison (e.g. a saved baseline
+or supplied changes verified against files). Include additions, edits, renames and deletions.
+If the original scope or baseline is unclear, return `BLOCKED`. Record explicit paths and retain a verifiable
+snapshot of content and scope, excluding only endpoint-owned receipt/status edits. Recheck before aggregation
+and archive. Paths alone cannot prove unchanged content. If identity becomes unverifiable, rerun delivery.
+A repository without a first commit still uses the Git rule.
+
+### Receipt history
 
 An explicit rerun of an active `已实现` feature preserves the exact prior non-empty READY receipt under a
 unique `## Previous Proof Bundle (superseded <date-or-sequence>)` heading. To summarize it instead,
@@ -111,7 +112,7 @@ for reopened deliveries lacking a verified immutable reference. Other retries ma
   Never rewrite expectations to pass.
 - **Long runs.** Before any materially long, paid, external, opaque, high-volume or restart-costly endpoint check,
   present the actual next run at `feature-init`'s slice handoff using its
-  [execution envelope](feature-init.md#record-and-authorization). An accepted envelope never waives a pending
+  [execution envelope](feature-init.md#execution-preview). An accepted envelope never waives a pending
   handoff. Follow [feature-init’s feedback and stop boundaries](feature-init.md#implementation-scope-stop).
   Report observable progress and disclose unavailable counts.
 - Domain doc check: defer it until L1, applicable L2/L3 and acceptance verification form a READY candidate.
@@ -121,15 +122,13 @@ for reopened deliveries lacking a verified immutable reference. Other retries ma
 
 ## Reviewer Execution
 
-Finish implementation and non-receipt edits first. Follow [Review Layers](#review-layers) and the
-[reviewer execution contract](../reviewers/README.md#reviewer-execution-contract). Reviewers are read-only.
-This action writes only receipt/status. Use the accepted feature artifact as the requirements baseline.
+Finish implementation and non-receipt edits first. Follow the [reviewer execution contract](../reviewers/README.md#reviewer-execution-contract).
+Reviewers are read-only. This action writes only receipt/status. Use the accepted feature artifact as the requirements baseline.
 Route later material decisions through [Implementation Scope Stop](feature-init.md#implementation-scope-stop)
 before checking fidelity.
 
-For each run, prepare one fresh snapshot with project identity, changed paths from [preflight](#completion-preflight),
-L1 evidence, relevant specs, supporting records and project rules. Keep review snapshots and applicability
-maps transient. Rerun applicable reviews. Reference valid L1 evidence without repeating plans or failed receipts.
+Rerun applicable reviews on one fresh, transient snapshot of the inputs, project identity,
+[preflight](#completion-preflight) paths and L1 evidence. Keep applicability maps transient.
 
 For every changed path, collect root and applicable nested `AGENTS.md` files along its directory path
 from the filesystem. Deduplicate, add project-local host rules selected by the active adapter and verify
@@ -161,8 +160,9 @@ Follow [feature-init's step handoff](feature-init.md#implementation-scope-stop).
 ## Delivery Receipt (`## Proof Bundle` on disk)
 
 Append the receipt to `spec.md` only at delivery. Never prefill fields. `feature-archive` consumes this
-single canonical receipt without requiring attachments. Keep only useful fields and concise, unambiguous evidence.
-Layout may vary. Re-read and validate the saved structure.
+single canonical receipt without requiring attachments. Summarize final evidence here once. Reference
+existing logs or prior results as needed. Preserve distinct failures, scope changes and evidence limits
+in the record. Layout may vary. Re-read and validate the saved receipt.
 
 - `Verdict`: READY / NEEDS WORK / BLOCKED.
 - `Change`: record endpoint-owned output paths. Capture [preflight](#completion-preflight) Git coordinates

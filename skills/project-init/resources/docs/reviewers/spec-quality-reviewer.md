@@ -74,7 +74,7 @@ or an alignment table merely because several modules are touched. Apply the
 [writing and maintenance rules](../actions/feature-init.md#document-updates-and-context): cite unclear or needlessly repeated
 passages and suggest a local correction. Block only when the issue
 makes requirements, decisions or verification unreliable; wording preferences are advisory.
-Check material choices and handoffs against [execution preview](../actions/feature-init.md#record-and-authorization).
+Check material choices and handoffs against [execution preview](../actions/feature-init.md#execution-preview).
 
 Before implementation, require a practical verification plan and enough evidence to choose the approach,
 not completed delivery evidence. Keep only checks needed to prove the agreed behavior and relevant risks.
@@ -113,7 +113,7 @@ to `spec-revise` and the upstream Blueprint; with no Blueprint reference, skip t
   endpoint/lifecycle outputs, not task checkboxes. A checklist item that depends on them is circular and
   fails Q7a. At each real dependency or risk checkpoint, produce a result the user can inspect and run
   its smallest relevant check before dependent work. Use [feature-init's discovery rule](../actions/feature-init.md#conversation-and-discovery)
-  and [execution preview](../actions/feature-init.md#record-and-authorization) to assess the first slice:
+  and the execution preview above to assess the first slice:
   can the user judge a representative result before more work builds on a mistaken interpretation?
   Do not require all layers at once.
 - **Q7b delivery coherence**: one outcome, including work that must ship together, passes when its
@@ -131,15 +131,14 @@ to `spec-revise` and the upstream Blueprint; with no Blueprint reference, skip t
   behavior fail. So do undisclosed high-impact changes or unresolved data handling/ownership.
 
 Report the reconciliation status, reviewed items, skipped items with reasons, blocking ambiguity, citations,
-and concise rewrites. Use a pass/borderline/fail matrix only when several items fail. A mostly empty artifact
-is not a reliable pass.
+and concise rewrites. Use a pass/borderline/fail matrix only when several items fail.
 
 ## Rules
 
 - Cite exact file/section/line when possible.
 - Cite the Requirements Source Map entry as well as the artifact location for every reconciliation mismatch.
 - Suggest rewrites but do not edit files.
-- A material unresolved decision blocks affected implementation; a safely deferred low-level detail does not. Do not require empty chapters or reject clear prose solely for lacking template headings.
+- A material unresolved decision blocks affected implementation.
 - Changes across responsibilities, migrations and external contracts call for review; their presence alone
   does not decide the verdict.
 - If a mechanically complete artifact is substantively empty, mark the applicable Q items `fail` with

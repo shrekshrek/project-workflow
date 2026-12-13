@@ -1,11 +1,4 @@
----
-name: spec-revise
-description: "Revise a materially wrong accepted or delivered-but-unarchived contract, including when the user corrects, rejects, removes, or replaces accepted behavior, while updating affected decisions, acceptance, optional work notes, and any conditional ADR."
----
-
 # spec-revise
-
-Correct agreed requirements or plans for a feature that has not been archived, before or after implementation.
 
 ## Use When
 
@@ -38,7 +31,7 @@ Then explicitly rerun `feature-done`; it replaces the delivery verdict and handl
 
 ## Workflow
 
-1. Use [feature-init's record rules](feature-init.md#record-and-authorization) to locate the active accepted record and organize revisions.
+1. Use [record and authorization rules](feature-init.md#record-and-authorization) to locate and revise the active accepted record.
    Delivered work may reopen while active. Archived work requires a successor. A new task or file
    layout alone does not require a new feature.
    If a Blueprint handoff is supplied or the active record depends on one, [verify the current handoff](feature-init.md#optional-blueprint-context)
@@ -66,7 +59,7 @@ Then explicitly rerun `feature-done`; it replaces the delivery verdict and handl
    A removed behavior must also disappear from fallback paths. Follow [document maintenance](feature-init.md#document-updates-and-context).
    Identify affected checks and any dependent checks to rerun. Retain evidence for unchanged inputs and
    obligations. When reopening a delivery,
-   preserve the old receipt under [feature-done’s receipt-history rule](feature-done.md#completion-preflight),
+   preserve the old receipt under [feature-done’s receipt-history rule](feature-done.md#receipt-history),
    restore `已确认` and leave one empty canonical `## Proof Bundle`. A fresh READY verdict is required for archive.
 7. Check whether changed tier/module rules establish a lasting difference from inherited parent rules,
    or include an agreed `Codify` task to record or enforce a rule. Only then read the
@@ -84,7 +77,7 @@ decision to Blueprint. Do not silently edit or replace the upstream plan from Wo
 
 ## Reviewer Execution
 
-When the auditor boundary applies, follow the canonical [reviewer execution contract](../reviewers/README.md#reviewer-execution-contract) and report `Reviewer execution` with role, mode, status, and observed reason. Missing required execution evidence is blocking and leaves the worktree unchanged.
+For an applicable audit, follow the [reviewer execution contract](../reviewers/README.md#reviewer-execution-contract) before applying edits.
 
 ## Invariants
 

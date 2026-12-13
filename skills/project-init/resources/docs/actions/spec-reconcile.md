@@ -1,8 +1,3 @@
----
-name: spec-reconcile
-description: "Reconcile objective contradictions among accumulated specs, current truth, ADRs, and optional implementation evidence."
----
-
 # spec-reconcile
 
 Canonical repair action for unresolved contradictions among a product area's active specs, current truth, and ADRs. It is primarily a retrofit tool for accumulated direction changes or adoption of lifecycle management.

@@ -2,7 +2,7 @@
 name: project-personalize
 description: "Adapt a target whose project evidence or partial/custom baseline must shape the working agreement, using repository evidence and user decisions."
 metadata:
-  version: "5.3.0"
+  version: "5.3.1"
 ---
 
 # project-personalize
@@ -11,8 +11,8 @@ Match the user's language and preserve file language. Read [the action](../proje
 
 References as needed by the action or reviewer
 
-- [project-init.md](../project-init/resources/docs/actions/project-init.md)
 - [project-personalize-reference.md](../project-init/resources/docs/actions/project-personalize-reference.md)
+- [project-init.md](../project-init/resources/docs/actions/project-init.md)
 - [materialize-project-baseline.cjs](../project-init/resources/scripts/materialize-project-baseline.cjs)
 - [codebase-explorer.md](../project-init/resources/docs/reviewers/codebase-explorer.md)
 - [README.md](../project-init/resources/template/_multi_tier_examples/README.md)

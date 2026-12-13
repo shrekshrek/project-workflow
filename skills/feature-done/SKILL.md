@@ -2,7 +2,7 @@
 name: feature-done
 description: "Run the end-of-feature gate and write the canonical delivery receipt."
 metadata:
-  version: "5.3.0"
+  version: "5.3.1"
 ---
 
 # feature-done
@@ -17,7 +17,7 @@ References as needed by the action or reviewer
 - [agents-md-reviewer.md#scope](../project-init/resources/docs/reviewers/agents-md-reviewer.md#scope)
 - [agents-md-reviewer.md](../project-init/resources/docs/reviewers/agents-md-reviewer.md)
 - [spec-reviewer.md](../project-init/resources/docs/reviewers/spec-reviewer.md)
-- [feature-init.md#record-and-authorization](../project-init/resources/docs/actions/feature-init.md#record-and-authorization)
+- [feature-init.md#execution-preview](../project-init/resources/docs/actions/feature-init.md#execution-preview)
 - [README.md#reviewer-execution-contract](../project-init/resources/docs/reviewers/README.md#reviewer-execution-contract)
 - [feature-archive.md#closure-authorization](../project-init/resources/docs/actions/feature-archive.md#closure-authorization)
 - [feature-archive.md](../project-init/resources/docs/actions/feature-archive.md)
