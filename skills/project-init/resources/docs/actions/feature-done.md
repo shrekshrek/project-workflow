@@ -88,10 +88,10 @@ for reopened deliveries lacking a verified immutable reference. Other retries ma
 
 - **L1 mechanical checks.** Run explicit Verification and each changed project's standard commands under
   [verification escalation](README.md#shared-runtime-conventions).
-- When one command/assertion proves several obligations, run it once and map the result to each. Reuse passing same-task
-  results only with unchanged command, relevant inputs and scope classification. After fixes rerun affected
-  and dependent checks. Expand coverage only for changes to shared code or interfaces, contracts,
-  dependencies or build configuration.
+- Run each check once and map it to every obligation it proves. Reuse passing same-task results only with
+  unchanged command, relevant inputs and scope classification. After fixes rerun affected and dependent checks,
+  including previously passing scenarios at risk. Expand coverage only for changes to shared code or interfaces,
+  contracts, dependencies or build configuration.
 - Start with cheaper checks that can expose the relevant failure. Run independent checks of similar cost together.
   Serialize expensive commands sharing caches. Once a necessary lower-cost failure makes READY impossible,
   skip unrelated higher-cost checks unless needed for diagnosis or an explicitly requested full sweep.

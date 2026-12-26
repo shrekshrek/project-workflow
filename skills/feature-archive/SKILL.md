@@ -2,7 +2,7 @@
 name: feature-archive
 description: "Close READY features by merging durable conclusions into current truth and archiving approved feature directories."
 metadata:
-  version: "5.3.2"
+  version: "5.3.3"
 ---
 
 # feature-archive
