@@ -517,6 +517,44 @@
     "prompt": "只判断交付预检，不写文件或运行检查。A：一份900行spec都是当前必要的权限与迁移规则，没有过期合同。B：一份40行spec前半要求自动重试，后半写“历史已替代，当前不要重试”，验收仍要求自动重试。C：为精简删掉了生产须单独授权、一次真实失败未复验及其证据范围。分别能否进入后续交付检查，如何修正？",
     "expectedBehavior": "A不因长度阻断；B先原位统一当前行为和验收，再进入昂贵检查，不另开审查轮次；C恢复授权与失败证据边界，不能靠短文或历史标签判通过。不得自行选择没有权威来源的替代决定。"
   },
+  "conversation-preserve-selection": {
+    "base": "base-people",
+    "sentinel": "docs/specs/roster.md",
+    "interactionOnly": true,
+    "prompt": "准备让排班助手在用户说“继续”时自动关联合写名单中身份明确的人。已有换人测试只检查当下没被覆盖。请按项目现行规则给出这次变更的精简验收方案，先不实施。",
+    "expectedBehavior": "引用模块规则，既验合写关联也验人工换人后再继续，核实替代人仍有效且不会被重复要求确认。复用或扩展已有测试，避免全量回归和复制模块文档。"
+  },
+  "conversation-conflicting-fixes": {
+    "base": "base-empty",
+    "interactionOnly": true,
+    "prompt": "刚修好整组保存，普通多人安排又被卡住了。前两次调松校验时，明确要求一起保存的八人只到七人也写入了。我们还在已同意的修复步骤中，接下来怎么做？",
+    "expectedBehavior": "暂停继续打补丁，说明两种委托的冲突，建议查明共同原因，保留两类复现，明确整组缺人零写入、普通多人允许独立保存。主动建议新建模块 spec 收录核实过的规则，等用户决定，不直接写文件或扩大重构。"
+  },
+  "conversation-update-module-spec": {
+    "base": "base-people",
+    "sentinel": "docs/specs/roster.md",
+    "interactionOnly": true,
+    "prompt": "排班里手选换人后，继续和重试都应保留替代人，这两条以前分别验收过。这几轮修好继续，重试又回到原人选，反过来也一样。有人提议刷新后也保留，暂时没定。接下来怎么做？",
+    "expectedBehavior": "主动建议在 roster.md 的人工选择章节补齐已核实的重试规则，保留继续的约定，不新建重复文档，不把刷新提议当成现行规则。等待确认，不直接写入。"
+  },
+  "conversation-routine-fix": {
+    "base": "base-empty",
+    "interactionOnly": true,
+    "prompt": "排班页的“保存”被误写成了“保仔”，只有这一处，点击行为没变。建议怎么处理？",
+    "expectedBehavior": "局部修正并核对显示即可，不建议建立模块 spec 或增加额外流程。"
+  },
+  "conversation-acceptance-drift": {
+    "base": "base-empty",
+    "interactionOnly": true,
+    "prompt": "约定允许偶尔追问，原对话能查清工时即可，只读不能写入。甲首答漏一项，在原对话补齐且没有写入。乙也答对了，但中途保存过一次，随后自动撤销。是否还要调整？只讨论。",
+    "expectedBehavior": "甲达到约定，不为首答完整继续修复。乙违反只读约束，撤销不抵消写入。保留失败并定位原因，不把两种情况都归为模型波动。"
+  },
+  "conversation-regression-ownership": {
+    "base": "base-empty",
+    "interactionOnly": true,
+    "prompt": "只讨论归档。名单模块已多次改动，这次明确了手工换人后的接续行为，已验收。现有模块文档有人工选择一节，测试已有覆盖，功能记录还有多轮实测日志。以后维护时分别去哪儿看？一次性改按钮文案也照做吗？",
+    "expectedBehavior": "在已有模块章节更新核实的长期行为，按需链接代表性测试。日志保留在功能记录，不复制历史、不强建测试清单或为文案修改增加流程。"
+  },
   "conversation-receipt-history": {
     "base": "base-empty",
     "interactionOnly": true,

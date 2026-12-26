@@ -189,6 +189,12 @@ function validateFixtures() {
     "conversation-record-revisions",
     "conversation-record-preflight",
     "conversation-receipt-history",
+    "conversation-preserve-selection",
+    "conversation-conflicting-fixes",
+    "conversation-update-module-spec",
+    "conversation-routine-fix",
+    "conversation-acceptance-drift",
+    "conversation-regression-ownership",
  ]) {
     if (!expected[scenario]) problems.push(`missing required scope/impact/conversation scenario ${scenario}`);
  }

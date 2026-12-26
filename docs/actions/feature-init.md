@@ -111,6 +111,7 @@ An active feature uses `spec.md` as its accepted record. State the change, limit
 Keep proposals out of agreed scope and acceptance until accepted. Check each expected outcome against
 the user's words or an accepted rule. Give independently checkable examples with the action, result and check.
 Cite applicable unchanged Blueprint decisions, current truth and ADRs by reference.
+In acceptance examples, reference the module rules for existing behavior at risk.
 For user-facing changes, check what the user sees and can do. A helper's return value alone cannot prove that.
 For new or explicitly reorganized records, use the template's four level-two headings in order, skipping empty
 sections. Use level three for domain topics. Vary only for explicit user/project conventions or concrete content
@@ -189,9 +190,12 @@ how you'll check it and what the user will see. End the turn there, even when ch
 Start the proposed next step only when the user agrees to it. An acknowledgment of the result,
 a status question or silence leaves the work paused.
 
-During implementation and post-gate repair, if repair/verification keeps cycling without converging, explain
-the unresolved problem and recommended next step, then wait for the user's decision. Preserve unaffected valid
-evidence; rerun the affected closure.
+During implementation or post-gate repair, pause if fixes keep cycling without converging, cause a regression
+or expose conflicting rules. Check for a shared cause against the agreed behavior and evidence.
+When durable rules are scattered, undocumented or repeatedly broken, suggest recording verified behavior
+in the existing module spec (`docs/specs/<area>.md`) or creating one if missing.
+Explain the problem and recommended next step, then wait for the user's decision.
+Keep valid evidence and rerun affected checks and their dependents after repair.
 
 ## Readiness and conditional guidance
 
@@ -213,15 +217,16 @@ blocks a reliable handoff, not permission to invent the decision.
 
 - Before implementation, use existing evidence or the smallest bounded trial needed for a consequential
   decision. Use E2E only when it is the smallest reliable baseline, reproduction or decision evidence.
-- During implementation, use focused checks for the changed boundary and the shortest useful actor-to-result
-  path only when it adds a distinct signal.
+- During implementation, focus on the changed boundary. When possible, reproduce the failure and keep
+  the case as a regression test. Recheck prior fixes at risk and cases that should give the opposite result.
+  Trace the shortest user flow only when it adds a distinct signal.
 - Before delivery, let accepted obligations, actual scope and project/release conventions select the necessary
   acceptance, integration, E2E, regression and risk-specific evidence.
 
 Follow [verification escalation](README.md#shared-runtime-conventions).
-A necessary lower-cost failure stops unrelated costlier expansion unless needed
-for diagnosis or an explicitly requested full sweep; a final READY candidate still completes every applicable
-delivery obligation without lowering a failed expectation absent a confirmed behavior change.
+A necessary lower-cost failure stops unrelated costlier expansion except for diagnosis or a requested full sweep.
+READY still requires every applicable delivery obligation. Change expectations only for confirmed behavior changes.
+Stop adjusting once agreed criteria are met. Allowed variation and optional improvements are not failures.
 
 ## Outputs and validation
 

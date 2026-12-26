@@ -73,6 +73,7 @@ checkSection(planning, "Record and authorization", [
   "`PREVIEW`", "`APPLY`", "docs/specs/changes/<NNN>-<slug>/spec.md", "design.md",
   /independent\w* of verification/i, /only that file/i, /do not precreate/i,
   /unchanged Blueprint decisions.*current truth and ADRs by reference/i, /independently checkable/i,
+  /acceptance[^.]*reference[^.]*existing behavior[^.]*at risk/i,
   /proposals out of agreed scope and acceptance until accepted/i,
   /each expected outcome against the user's words or an accepted rule/i,
   /check what the user sees and can do.*return value alone cannot prove/i,
@@ -93,6 +94,8 @@ checkSection(planning, "Outputs and validation", [
 checkSection(planning, "Verification", [
   /before implementation[^.]*bounded trial[^.]*\.\s*Use E2E only when it is the smallest reliable/i,
   /during implementation/i, /before delivery/i,
+  /reproduc[^.]*failure[^.]*regression/i, /prior fixes[^.]*opposite/i,
+  /stop adjusting once agreed criteria are met/i, /allowed variation and optional improvements are not failures/i,
   /lower-cost failure stops/i, /costlier expansion/i,
 ], ["README.md#shared-runtime-conventions"]);
 checkSection(planning, "Inputs", [
@@ -124,7 +127,8 @@ requirePatterns(planning, [
   ["status during work stays within the step", /mid-step status question[^.]*check the latest progress[^.]*continue only the confirmed step/i],
   ["next step needs a user decision", /end the turn[^.]*even when checks pass\.\s+start the (?:proposed )?next step only when the user agrees\b/i],
   ["acknowledgment preserves the pause", /acknowledg(?:ment|ement)[^.]*leaves the work paused/i],
-  ["repair convergence handoff", /cycling without converging[\s\S]*recommended next[\s\S]*wait for the user's decision/i],
+  ["repair convergence handoff", /cycling without converging[^.]*regression[^.]*conflict[\s\S]*shared cause[\s\S]*recommended next[\s\S]*wait for the user's decision/i],
+  ["propose a module spec only as needed", /durable rules[^.]*scattered[^.]*undocumented[^.]*repeatedly broken[^.]*suggest[^.]*verified behavior[^.]*existing module spec.*creat\w+ one if missing/i],
   ["observable progress and interruption cost", /If exact progress is unavailable, say so up front and explain what stopping would lose[\s\S]*only counts or milestones you can verify/i],
   ["external tracking optional", /External tracking is never a prerequisite/i],
   ["decision closure before drafting", /Normalize accepted material decisions and explicit supersessions before drafting/i],
@@ -197,6 +201,7 @@ checkSection(delivery, "Reviewer Execution", [
 ], [execution, "feature-init.md#implementation-scope-stop"]);
 checkSection(delivery, "Review Layers", [
   "L1", "L2", "L3", "not-run(L1 prerequisite)", "not-run(non-READY prerequisite)",
+  /after fixes[^.]*dependent checks[^.]*previously passing[^.]*at risk/i,
   /accepted envelope never waives/i,
 ], ["feature-init.md#execution-preview", "README.md#shared-runtime-conventions", "../reviewers/agents-md-reviewer.md", "../reviewers/spec-reviewer.md"]);
 checkSection(delivery, "Delivery Receipt (`## Proof Bundle` on disk)", [
@@ -257,6 +262,9 @@ checkSection(archive, "Workflow", [
 checkSection(archive, "Archive batch", [
   "--archive", "`before/`", "`after/`", /before any rename/i, /restores the batch/i,
 ], ["../../scripts/relocate-markdown-links.cjs"]);
+checkSection(archive, "Current-Truth Document Discipline", [
+  /recurring[^.]*link[^.]*representative regression tests/i,
+]);
 checkSection("docs/actions/spec-reconcile.md", "Workflow", [], ["feature-archive.md#archive-batch"]);
 forbidPatterns(delivery, [
   ["forced primary-flow summary", /primary-flow result/i],
