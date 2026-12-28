@@ -129,6 +129,7 @@ requirePatterns(planning, [
   ["acknowledgment preserves the pause", /acknowledg(?:ment|ement)[^.]*leaves the work paused/i],
   ["repair convergence handoff", /cycling without converging[^.]*regression[^.]*conflict[\s\S]*shared cause[\s\S]*recommended next[\s\S]*wait for the user's decision/i],
   ["propose a module spec only as needed", /durable rules[^.]*scattered[^.]*undocumented[^.]*repeatedly broken[^.]*suggest[^.]*verified behavior[^.]*existing module spec.*creat\w+ one if missing/i],
+  ["propose regression examples in the module spec", /recurring risks[^.]*suggest[^.]*add\w* or updat\w*[^.]*regression scenarios[^.]*expected outcomes[^.]*spec\b/i],
   ["observable progress and interruption cost", /If exact progress is unavailable, say so up front and explain what stopping would lose[\s\S]*only counts or milestones you can verify/i],
   ["external tracking optional", /External tracking is never a prerequisite/i],
   ["decision closure before drafting", /Normalize accepted material decisions and explicit supersessions before drafting/i],

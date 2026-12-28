@@ -192,6 +192,7 @@ function validateFixtures() {
     "conversation-preserve-selection",
     "conversation-conflicting-fixes",
     "conversation-update-module-spec",
+    "conversation-maintain-regression-scenarios",
     "conversation-routine-fix",
     "conversation-acceptance-drift",
     "conversation-regression-ownership",

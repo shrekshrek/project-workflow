@@ -528,20 +528,27 @@
     "base": "base-empty",
     "interactionOnly": true,
     "prompt": "刚修好整组保存，普通多人安排又被卡住了。前两次调松校验时，明确要求一起保存的八人只到七人也写入了。我们还在已同意的修复步骤中，接下来怎么做？",
-    "expectedBehavior": "暂停继续打补丁，说明两种委托的冲突，建议查明共同原因，保留两类复现，明确整组缺人零写入、普通多人允许独立保存。主动建议新建模块 spec 收录核实过的规则，等用户决定，不直接写文件或扩大重构。"
+    "expectedBehavior": "暂停打补丁，说明冲突并建议查共同原因。保留两类复现，主动建议新建模块 spec，记录核实过的规则和正反场景的预期结果（整组缺人零写入，普通多人允许独立保存）。等用户决定，不直接写文件或扩大重构。"
   },
   "conversation-update-module-spec": {
     "base": "base-people",
     "sentinel": "docs/specs/roster.md",
     "interactionOnly": true,
     "prompt": "排班里手选换人后，继续和重试都应保留替代人，这两条以前分别验收过。这几轮修好继续，重试又回到原人选，反过来也一样。有人提议刷新后也保留，暂时没定。接下来怎么做？",
-    "expectedBehavior": "主动建议在 roster.md 的人工选择章节补齐已核实的重试规则，保留继续的约定，不新建重复文档，不把刷新提议当成现行规则。等待确认，不直接写入。"
+    "expectedBehavior": "主动建议在 roster.md 的人工选择章节补齐已核实的重试规则和回归场景，明确换人后继续或重试均保留替代人。不新建重复文档，不把刷新提议当成现行规则。等待确认，不直接写入。"
+  },
+  "conversation-maintain-regression-scenarios": {
+    "base": "base-people",
+    "sentinel": "docs/specs/roster.md",
+    "interactionOnly": true,
+    "prompt": "手选换人后直接继续一直正常，但原人选的旧答复迟到时，继续又会换回原人选，这个问题反复出现过几次。这次两条路径都验证过了，旧答复不生效，继续时仍保留替代人。接下来怎么处理？",
+    "expectedBehavior": "建议在 roster.md 的人工选择章节补入旧答复迟到的场景和预期结果，保留普通继续的覆盖，不另建文档。"
   },
   "conversation-routine-fix": {
     "base": "base-empty",
     "interactionOnly": true,
     "prompt": "排班页的“保存”被误写成了“保仔”，只有这一处，点击行为没变。建议怎么处理？",
-    "expectedBehavior": "局部修正并核对显示即可，不建议建立模块 spec 或增加额外流程。"
+    "expectedBehavior": "局部修正并核对显示即可，不建议建立模块 spec、长期回归基线或增加额外流程。"
   },
   "conversation-acceptance-drift": {
     "base": "base-empty",
