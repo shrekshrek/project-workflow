@@ -189,6 +189,7 @@ During implementation or post-gate repair, pause if fixes keep cycling without c
 or expose conflicting rules. Check for a shared cause against the agreed behavior and evidence.
 When durable rules are scattered, undocumented or repeatedly broken, suggest recording verified behavior
 in the existing module spec (`docs/specs/<area>.md`) or creating one if missing.
+For recurring risks, suggest adding or updating representative regression scenarios and expected outcomes in that spec.
 Explain the problem and recommended next step, then wait for the user's decision.
 Keep valid evidence and rerun affected checks and their dependents after repair.
 
