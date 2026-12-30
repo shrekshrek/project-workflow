@@ -20,8 +20,8 @@ This file is the cross-tool source of truth for working in this repository. Keep
 
 - Propose one development step and its visible result. Wait for the user to agree, then complete that step and report back. Wait again before the next step. Use bounded, authorized trials for consequential unknowns. Separate observations from agreed expectations.
 - Handle ordinary details within the step. If it changes, pause, explain the impact and agree on a revision. Update accepted records through `spec-revise`.
-- Use `feature-init` for tracked acceptance, handoff, durable changes or material risk. Reuse an active record or start with one `spec.md`. For a local fix restoring agreed behavior without those needs, skip the record and report checks.
-- Read current behavior in `docs/specs/` and the active feature. Consult `docs/specs/changes/archive/` only for history. Keep shared plans in Blueprint, feature details in `spec.md` or `design.md`, architecture rationale in ADRs and current facts in area docs.
+- Use `feature-init` for tracked acceptance, handoff, durable changes or material risk. Reuse an active Feature Spec or start one (`spec.md`). For a local fix restoring agreed behavior without those needs, skip the record and report checks.
+- Read Domain Specs (`docs/specs/<area>.md`) for current rules and the active Feature Spec for changes. Use `docs/specs/changes/archive/` only for history. Keep shared plans in Blueprint, design details in `spec.md` or `design.md` and architecture rationale in ADRs.
 - Batch edits at conclusions, before implementation and at handoff. Update in place, condense superseded text and preserve decisions, exclusions, permissions and evidence limits. Avoid bookkeeping interruptions or context resets.
 - Link existing diagrams or embed new ones at their owner. For interactive HTML, clickable nodes or traceable paths use Archify if installed. Generate and validate standalone diagrams outside the project in a temporary directory, then put HTML and editable source beside the owner and link relatively.
 

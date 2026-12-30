@@ -1,8 +1,8 @@
 ---
 name: feature-archive
-description: "Close READY features by merging durable conclusions into current truth and archiving approved feature directories."
+description: "Close READY features by merging durable rules into Domain Specs and archiving approved feature directories."
 metadata:
-  version: "5.3.7"
+  version: "5.3.8"
 ---
 
 # feature-archive

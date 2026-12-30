@@ -28,9 +28,9 @@ Volume never decides. Even a one-line permission change needs a record. Resolve 
 
 Resolve the explicit target root and applicable `AGENTS.md` before writes.
 Never assume the cwd is correct or dirty paths belong to this change.
-First read relevant current specs and the selected active record by index or filename.
+First read relevant Domain Specs and the selected active Feature Spec by index or filename.
 Before starting a separate feature in the same area, check for READY work with pending updates to the
-module spec. Suggest archiving it first unless the user sets a different priority.
+Domain Spec. Suggest archiving it first unless the user sets a different priority.
 Preserve accepted decisions, reasons, exclusions and open questions. For unresolved conflicts, ask
 which rule governs before drafting. Inspect only needed source and tests. Skip unrelated features
 and optional reviewers at intake. Use archives only to trace specific decisions.
@@ -98,14 +98,14 @@ Decide record need independently of verification depth. Avoid LIGHT/FULL or subs
 - `PREVIEW` keeps assessment and discussion free of project writes and implementation changes.
 - `APPLY` updates records within the confirmed step. Recording permission alone never authorizes coding. Confirm each development step separately.
 
-### Feature record
+### Feature Spec
 
 Default to `docs/specs/changes/<NNN>-<slug>/spec.md` and only that file. Do not precreate empty attachments,
-evidence directories, domain docs or indexes. Use the [feature materializer](../../scripts/materialize-feature-artifact.cjs)
+evidence directories, Domain Specs or indexes. Use the [feature materializer](../../scripts/materialize-feature-artifact.cjs)
 with `--target`, `--number` and `--slug` for no-clobber, [NNN numbering](README.md#shared-runtime-conventions)
 and symlink safety. Confirm requests above the next number. Never reuse an older or occupied number under another slug.
 
-An active feature uses `spec.md` as its accepted record. State the change, limits and exclusions once.
+An active feature uses `spec.md` as its accepted Feature Spec. State the change, limits and exclusions once.
 Keep proposals out of agreed scope and acceptance until accepted. Check each expected outcome against
 the user's words or an accepted rule. Give independently checkable examples with the action, result and check.
 Cite applicable unchanged Blueprint decisions, current truth and ADRs by reference.
@@ -192,7 +192,7 @@ After closure, respond to simple assent, even if repeated, only by confirming co
 During implementation or post-gate repair, pause if fixes keep cycling without converging, cause a regression
 or expose conflicting rules. Check for a shared cause against the agreed behavior and evidence.
 When durable rules are scattered, undocumented or repeatedly broken, suggest recording verified behavior
-in the existing module spec (`docs/specs/<area>.md`) or creating one if missing.
+in the existing Domain Spec (`docs/specs/<area>.md`) or creating one if missing.
 For recurring risks, suggest adding or updating representative regression scenarios and expected outcomes in that spec.
 Explain the problem and recommended next step, then wait for the user's decision.
 Keep valid evidence and rerun affected checks and their dependents after repair.
@@ -204,7 +204,7 @@ repeating a completed check on unchanged inputs. Independent review is condition
 request, not record size. For real architecture/ownership changes, read only the applicable
 [architecture guidance](../architecture-design.md). A durable convention-placement decision uses the
 [Guidance Placement Contract](agents-md-revise.md#guidance-placement-contract); ordinary changes skip it.
-Create an ADR only for architecture/module boundaries, durable cross-feature decisions or superseding an ADR.
+Create an ADR only for architecture/module boundaries, durable cross-feature technical decisions or superseding an ADR.
 
 Normalize accepted material decisions and explicit supersessions before drafting. Use a compact source trace.
 Dispatch a fresh [decision-completeness auditor](../reviewers/decision-completeness-auditor.md#dispatch-boundary) only for an

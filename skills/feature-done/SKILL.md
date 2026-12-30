@@ -2,7 +2,7 @@
 name: feature-done
 description: "Run the end-of-feature gate and write the canonical delivery receipt."
 metadata:
-  version: "5.3.7"
+  version: "5.3.8"
 ---
 
 # feature-done

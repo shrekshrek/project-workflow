@@ -1,8 +1,8 @@
 ---
 name: spec-reconcile
-description: "Reconcile objective contradictions among accumulated specs, current truth, ADRs, and optional implementation evidence."
+description: "Reconcile objective contradictions among Feature Specs, Domain Specs, ADRs, and optional implementation evidence."
 metadata:
-  version: "5.3.7"
+  version: "5.3.8"
 ---
 
 # spec-reconcile
@@ -12,6 +12,6 @@ Match the user's language and preserve file language. Read [the action](../proje
 References as needed by the action or reviewer
 
 - [spec-revise.md](../project-init/resources/docs/actions/spec-revise.md)
-- [feature-archive.md#current-truth-document-discipline](../project-init/resources/docs/actions/feature-archive.md#current-truth-document-discipline)
+- [feature-archive.md#domain-spec-maintenance](../project-init/resources/docs/actions/feature-archive.md#domain-spec-maintenance)
 - [feature-archive.md#archive-batch](../project-init/resources/docs/actions/feature-archive.md#archive-batch)
 - [relocate-markdown-links.cjs](../project-init/resources/scripts/relocate-markdown-links.cjs)

@@ -9,7 +9,7 @@ reviewer dispatch. Drafts can be edited normally. This action does not implement
 
 ## Inputs
 
-Read the feature record, applicable project decisions and attachments that affect the judgment.
+Read the Feature Spec, applicable project decisions and attachments that affect the judgment.
 Supply the exchange or source showing which material effects the user accepted. For a correction,
 include the exact user statement or stable accepted source, the replacement and the rule it supersedes.
 

@@ -1,6 +1,6 @@
 # spec-reconcile
 
-Canonical repair action for unresolved contradictions among a product area's active specs, current truth, and ADRs. It is primarily a retrofit tool for accumulated direction changes or adoption of lifecycle management.
+Canonical repair action for unresolved contradictions among a product area's active Feature Specs, Domain Specs, and ADRs. It is primarily a retrofit tool for accumulated direction changes or adoption of lifecycle management.
 
 ## Use When
 
@@ -14,22 +14,22 @@ An accepted change's intentional difference from current truth is a delivery del
 ## Inputs
 
 - Product area, module path, or explicit list of `docs/specs/changes/<NNN>-*/` directories.
-- Related current-truth documents (`docs/specs/<area>.md`), if any.
+- Related Domain Specs (`docs/specs/<area>.md`), if any.
 - Related ADRs.
 - Optionally, current implementation files for cross-checking which direction the code actually follows.
 
 ## Outputs
 
 - Conflict report: for each contradiction, the exact files and sections that disagree, and which statement the evidence supports.
-- Selected source of truth per contradiction (a spec, an ADR, a current-truth document, or the code itself).
+- Selected source of truth per contradiction (a Feature Spec, an ADR, a Domain Spec, or the code itself).
 - With user approval, mark each losing spec `已取代` (link the successor) or `已废弃` and move it to `docs/specs/changes/archive/`. Winning delivered specs are closed through `feature-archive` as the recommended follow-up.
-- Current-truth gaps: merge or identify still-valid durable facts from scattered or superseded specs for `docs/specs/<area>.md`, following [Current-Truth Document Discipline](feature-archive.md#current-truth-document-discipline).
+- Current-truth gaps: merge or identify still-valid durable facts from scattered or superseded specs for `docs/specs/<area>.md`, following [Domain Spec Maintenance](feature-archive.md#domain-spec-maintenance).
 - ADR consistency: contradictions whose loser is backed by an `Accepted` ADR get flagged for a superseding ADR or a status update.
 - Recommended next step: run `feature-archive` (sweep) for delivered features, update current truth, or start a new feature.
 
 ## Workflow
 
-1. Resolve an area, module, or explicit feature list and collect the relevant active specs, current truth, ADRs, and optional implementation evidence. The conflict must identify disagreeing statements; it does not require two feature directories. With no unresolved contradiction, report `CLEAN` without lifecycle changes.
+1. Resolve an area, module, or explicit feature list and collect the relevant active Feature Specs, Domain Specs, ADRs, and optional implementation evidence. The conflict must identify disagreeing statements; it does not require two feature directories. With no unresolved contradiction, report `CLEAN` without lifecycle changes.
 2. Build an exact-citation matrix of direct contradictions, grouping only conflicts resolved by the same
    precedence and lifecycle decision; keep independent conflicts separate and never choose a winner silently.
 3. For each group, present evidence, impact, and a recommendation; the user chooses the direction and any losing
@@ -44,7 +44,7 @@ An accepted change's intentional difference from current truth is a delivery del
 ## Verdict
 
 - `CLEAN`: current truth and specs align; no lifecycle updates needed.
-- `NEEDS LIFECYCLE UPDATE`: statuses, archive moves, or current-truth documents need changes before new implementation in this area.
+- `NEEDS LIFECYCLE UPDATE`: statuses, archive moves, or Domain Specs need changes before new implementation in this area.
 - `BLOCKED`: conflicting governing sources make affected implementation unsafe until precedence is resolved.
 
 ## Invariants
