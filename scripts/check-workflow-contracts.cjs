@@ -410,7 +410,12 @@ forbidPatterns("docs/actions/project-personalize.md", [
   ["duplicate approval choreography", /before approval|consolidated approval/i],
 ]);
 checkSection(guidance, "Workflow", [
+  /compare collaboration rules with their canonical action and current template/i,
+  /distinguish an intentional project exception from inherited template drift/i,
   /apply only[^.]*authorized by the current request[^.]*follow-up decision/i,
+]);
+checkSection(guidance, "Validation", [
+  /parent rules are not repeated/i, /distinct local constraints are preserved/i,
 ]);
 checkSection("docs/actions/project-personalize.md", "Invariants", [
   /test layers[^.]*coverage gates[^.]*release suites[^.]*repository evidence or user decisions/i,
