@@ -6,8 +6,9 @@ will do, what it affects, how you will check it, what result you will show and w
 End the turn with this proposal. Wait for the user's explicit agreement to this step in a later reply
 before writing files, running a trial or implementing. Agreement to a business rule settles that choice only.
 
-**After a local correction**, show the result. If work remains, end your reply by asking whether
-to proceed with the pending step, briefly naming the change and how you'll check it.
+**When a separate task or correction interrupts the plan**, report its result. If work remains,
+briefly name the pending step and how you'll check it, then ask whether to resume.
+Respect user pauses, cancellations and changed priorities.
 
 ## Use When
 
@@ -172,18 +173,19 @@ and propose a revised step for agreement.
 After confirmation, use [`spec-revise`](spec-revise.md) when the change revises an accepted record. Update
 a draft in place. For work without a record, reassess the [record criteria](#use-when) against the new scope.
 Preserve unaffected decisions and evidence. A correction permits work within the current authorized step only.
-An independent outcome becomes a successor/child only if the user wants it; do not automatically create a backlog.
 A failed test with unchanged requirements calls for implementation repair, not changed expectations.
+Prioritize finishing the agreed goal and resolving its blockers. Recommend deferring independent improvements
+unless the user changes priorities. Create a successor or child only on request. Never create a backlog automatically.
 
 During long runs, report milestones, delays or blockers that affect decisions. If exact progress is unavailable,
 say so up front and explain what stopping would lose. Use only counts or milestones you can verify.
 For a mid-step status question, check the latest progress, answer briefly and continue only the confirmed step.
 
-After each step, show the result and evidence with one example.
-Explain any gap from agreed behavior and its effect. If work remains, briefly say what comes next,
-how you'll check it and what the user will see. End the turn there, even when checks pass.
-Start the proposed next step only when the user agrees to it. An acknowledgment of the result,
-a status question or silence leaves the work paused.
+After each step, show the result and evidence with one example. Explain any gap from agreed behavior and its effect.
+If work remains toward the agreed goal, briefly say what comes next, how you'll check it and what the user will see.
+End the turn there, even when checks pass. Start the proposed next step only when the user agrees to it.
+An acknowledgment of the result, a status question or silence leaves the work paused.
+After closure, respond to simple assent, even if repeated, only by confirming completion.
 
 During implementation or post-gate repair, pause if fixes keep cycling without converging, cause a regression
 or expose conflicting rules. Check for a shared cause against the agreed behavior and evidence.

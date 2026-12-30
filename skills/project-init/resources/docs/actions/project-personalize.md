@@ -41,7 +41,7 @@ Use [supplemental examples](project-personalize-reference.md) only when a projec
 5. Derive outputs from evidence. Use [codebase-explorer](../reviewers/codebase-explorer.md) only for unclear or nontrivial structure.
    Read [tier examples](../../template/_multi_tier_examples/README.md) before drafting user-selected tier guidance only when multiple durable runtime tiers are evident.
    Use [tech-researcher](../reviewers/tech-researcher.md) only when a material unresolved choice needs current external evidence.
-   Present candidates and a recommendation. Follow observed tooling conventions. Available commands need not run on every change.
+   Present candidates and a recommendation. Follow observed tooling conventions.
    When structure/guidance scope is selected, read the canonical
    [Guidance Placement Contract](agents-md-revise.md#guidance-placement-contract) and perform a bounded survey.
    Otherwise do not load it. Propose only evidence-backed narrow moves, creation, deletion, or mechanization;
@@ -68,7 +68,7 @@ For each applicable explorer, researcher or auditor, follow the [reviewer execut
 - Do not invent product semantics from directory names.
 - Align observed structure and conventions with repository evidence, user decisions, and accepted specs/ADRs. Report unresolved project planning gaps under the shared conventions. Pass feature-local architecture or product decisions and their evidence to [`feature-init`](feature-init.md) for design and routing.
 - Resolve deferred commands and paths when evidence exists. Adopt test layers, coverage gates, release suites and other policies only from repository evidence or user decisions.
-- Do not introduce a missing test layer, matrix, coverage gate, or release suite for completeness. Preserve an existing matrix only with its observed command and purpose; add a new one only after the user explicitly selects it for concrete interacting risks or a release/compliance contract.
+- Keep an existing matrix only with its observed command and purpose. Add a new one only when the user explicitly selects it for interacting risks or a release/compliance contract.
 - When the selected host uses path-scoped convention files, their path patterns must match existing or intentionally planned paths. Do not translate one host's private files into another host's runtime format unless the user explicitly requests a migration.
 - Historical feature specs are not rewritten.
 - Hand off the aligned target for direct work or `feature-init`.
@@ -77,5 +77,5 @@ For each applicable explorer, researcher or auditor, follow the [reviewer execut
 
 - Verify commands, paths, project boundaries, tier owners, aliases, concise guidance and absence of unresolved placeholders or stale scaffold names.
 - Check path-scoped rule frontmatter / path matching against the actual directory layout.
-- Confirm testing guidance distinguishes available commands from per-change requirements and does not manufacture layer or matrix symmetry.
+- Confirm testing guidance distinguishes available commands from per-change requirements.
 - Confirm no example-only assets became active project files.

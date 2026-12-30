@@ -2,7 +2,7 @@
 name: spec-reconcile
 description: "Reconcile objective contradictions among accumulated specs, current truth, ADRs, and optional implementation evidence."
 metadata:
-  version: "5.3.4"
+  version: "5.3.5"
 ---
 
 # spec-reconcile

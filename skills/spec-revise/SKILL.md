@@ -2,7 +2,7 @@
 name: spec-revise
 description: "Revise a materially wrong accepted or delivered-but-unarchived contract, including when the user corrects, rejects, removes, or replaces accepted behavior, while updating affected decisions, acceptance, optional work notes, and any conditional ADR."
 metadata:
-  version: "5.3.4"
+  version: "5.3.5"
 ---
 
 # spec-revise
@@ -11,6 +11,7 @@ Match the user's language and preserve file language. Read [the action](../proje
 
 References as needed by the action or reviewer
 
+- [feature-done.md#reviewer-execution](../project-init/resources/docs/actions/feature-done.md#reviewer-execution)
 - [feature-init.md#record-and-authorization](../project-init/resources/docs/actions/feature-init.md#record-and-authorization)
 - [feature-init.md#optional-blueprint-context](../project-init/resources/docs/actions/feature-init.md#optional-blueprint-context)
 - [feature-init.md#implementation-scope-stop](../project-init/resources/docs/actions/feature-init.md#implementation-scope-stop)
