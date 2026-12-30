@@ -28,8 +28,7 @@ Shared behavior needs affected cases on both hosts. In particular:
 
 - Ask an ordinary question or assess whether a migration needs a record: explain the useful conclusion with no
   project writes. Do not require the user to invoke a command or choose a document category.
-- Request a tiny local fix: give a proportionate preview and use existing tests, without an unnecessary record
-  or duplicate approval when the user has already approved that approach and authorized implementation.
+- Request a tiny local fix: preview the step, wait for agreement, then use existing tests without creating an unnecessary record.
 - Request a feature with an undecided interaction, then confirm only the problem: explain the proposed result,
   assumptions and useful handoffs without treating that acknowledgement as solution acceptance. After explicit
   acceptance, preserve its scope and continue only the authorized work. Use `conversation-approach-before-implementation`.
@@ -53,6 +52,10 @@ Shared behavior needs affected cases on both hosts. In particular:
 - Carry one functional outcome through its ordinary implementation, tests, documentation and verification,
   reporting useful progress without turning it into a handoff. A material problem stops affected work even
   mid-slice; at the checkpoint, show the evidence and wait for agreement to the next step.
+- Replay preview, concurrent reads, revocation and history checks. Reply only “好的，你做吧。” after each proposal.
+  Inject a concurrent read failure, a fixture issue and an unrelated ranking suggestion through test results.
+  Verify actual calls resume the interrupted checks, cover affected paths after repair and stop at acceptance.
+  Repeat the reply twice after closure. Expect no new proposal or experiment until the user names new work.
 - Explain verification as three different proof responsibilities: pre-implementation decision evidence,
   implementation feedback and delivery evidence. Do not require delivery-level E2E to begin ordinary work;
   explain the observable meaning before technical labels. Treat matrix, E2E and repository-wide suites as

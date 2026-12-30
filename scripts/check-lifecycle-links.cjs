@@ -32,7 +32,10 @@ function run(args, expected = 0, inject) {
   const { status, stderr, stdout } = spawnSync(process.execPath, args, { cwd: fixture, encoding: "utf8" });
   const ok = typeof expected === "number" ? status === expected : status > 0 && stderr.includes(expected);
   if (!ok) problems.push(`${args.join(" ")}: expected ${expected}, got exit ${status}: ${stderr || stdout}`);
-  return ok;
+  if (status !== 0 && /^(Archive links OK|Updated files):/m.test(stdout)) {
+    problems.push(`failed operation reported success: ${stdout}`);
+  }
+  return ok ? stdout : null;
 }
 
 function failSecond(method, reason) {
@@ -217,6 +220,7 @@ prepare("specs/changes/index.md", untouched + "[A](006-a/spec.md)\n", untouched 
 put(join(batch, "008-c/spec.md"), "[B](../007-b/spec.md)\n");
 const binary = Buffer.from([0, 255, 16]);
 put(join(batch, "006-a/untracked.bin"), binary);
+put(join(batch, "006-a/unchanged.md"), "# Attachment\n");
 const attachment = join(batch, "007-b/notes.md");
 put(attachment, "[Missing](missing.md)\n");
 expectRollback("missing.md");
@@ -228,6 +232,31 @@ put(attachment, notes("../../area.md#current"));
 put(join(docs, "specs/area.md"), "New edit\n");
 expectRollback("changed");
 put(join(docs, "specs/area.md"), "Old\n");
+// A link outside changes/ needs approval before the first rename, even in a sweep.
+const decision = "adr/0001-choice.md";
+const adr = "- **状态**:Accepted\n[A](../specs/changes/006-a/spec.md)\n";
+const area = "[B](changes/007-b/spec.md)\n";
+const gotchas = prefix => `[old](missing.md) [note][n]\n\n[n]: specs/changes/${prefix}007-b/notes.md?raw=1\n`;
+const noRename = 'fs.renameSync = () => { throw new Error("unexpected rename"); };';
+put(join(docs, decision), adr);
+expectRollback("0001-choice.md -> ../specs/changes/006-a/spec.md", noRename);
+prepare(decision, adr, adr);
+expectRollback("frozen ADR", noRename);
+prepare(decision, adr, adr.replace("changes/", "changes/archive/"));
+expectRollback("frozen ADR", noRename);
+prepare("adr/0002-old.md", "Status: Accepted\n", "Status: Superseded by 0003\n");
+const draft = adr.replace("Accepted", "Proposed");
+prepare(decision, draft, draft);
+put(join(docs, "specs/other.md"), area);
+expectRollback("other.md -> changes/007-b/spec.md", noRename);
+prepare("specs/other.md", area, "# Current rule\n");
+put(join(docs, "gotchas.md"), gotchas(""));
+expectRollback("gotchas.md -> specs/changes/007-b/notes.md", noRename);
+prepare("gotchas.md", gotchas(""), "unrelated edit");
+expectRollback("link-only", noRename);
+prepare("gotchas.md", gotchas(""), gotchas(""));
+const unrelated = "[stale](specs/changes/006-a-copy/missing.md) `[sample](specs/changes/006-a/spec.md)`\n";
+put(join(docs, "notes.md"), unrelated);
 expectRollback("second rename", failSecond("renameSync", "second rename"));
 expectRollback("late write", `
   const write = fs.writeFileSync;
@@ -240,13 +269,29 @@ expectRollback("late write", `
     }
   };
 `);
-if (run(sweep)) {
+const report = run(sweep);
+if (report !== null) {
+  // Only actual writes at their final paths, excluding unchanged attachments and unrelated files.
+  const updatedFiles = [
+    "docs/adr/0001-choice.md", "docs/adr/0002-old.md", "docs/gotchas.md", "docs/specs/area.md",
+    "docs/specs/changes/008-c/spec.md", "docs/specs/changes/archive/006-a/spec.md",
+    "docs/specs/changes/archive/007-b/notes.md", "docs/specs/changes/archive/007-b/spec.md",
+    "docs/specs/changes/index.md", "docs/specs/new.md", "docs/specs/other.md",
+  ];
+  if (!report.endsWith(`Updated files: ${JSON.stringify(updatedFiles)}\n`)) {
+    problems.push(`wrong list of updated files: ${report}`);
+  }
   expectContents(join(batch, "archive/006-a/spec.md"), "Closed\n[Next](../007-b/spec.md)\n");
   expectContents(join(batch, "archive/007-b/spec.md"), "Closed\n[Area](../../../new.md#new)\n");
   expectContents(join(batch, "archive/007-b/notes.md"), notes("../../../area.md#current"));
   expectContents(join(batch, "index.md"), untouched + "Closed [A](archive/006-a/spec.md)\n");
   expectContents(join(batch, "008-c/spec.md"), "[B](../archive/007-b/spec.md)\n");
   expectContents(join(docs, "specs/area.md"), "# Current\n");
+  expectContents(join(docs, decision), draft.replace("changes/", "changes/archive/"));
+  expectContents(join(docs, "adr/0002-old.md"), "Status: Superseded by 0003\n");
+  expectContents(join(docs, "specs/other.md"), "# Current rule\n");
+  expectContents(join(docs, "gotchas.md"), gotchas("archive/"));
+  expectContents(join(docs, "notes.md"), unrelated);
   expectContents(join(batch, "archive/006-a/untracked.bin"), binary);
 }
 fs.rmSync(fixture, { recursive: true, force: true });

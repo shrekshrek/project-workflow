@@ -5,13 +5,9 @@ description: "Close READY features by merging durable conclusions into current t
 
 # feature-archive
 
-Close a delivered feature by merging durable conclusions into the product documentation and moving the
-whole feature directory out of the active tree. Preserve archived history, allowing only link destination
-updates when a referenced feature moves.
-
 ## Use When
 
-Select a named delivery or propose a sweep. Archive may share the delivery commit.
+Close delivered features individually or in a sweep. Archive may share the delivery commit.
 
 ## Closure authorization
 
@@ -35,22 +31,24 @@ that step. A commit, push or PR submission alone leaves archive pending.
   Update `docs/specs/index.md` when ownership changes.
 - Each closed feature at `docs/specs/changes/archive/<NNN>-<slug>/`, keeping its unique number and all
   attachments. Its receipt records what was merged and the archive date.
-- Earlier specs superseded by this delivery archived in the same pass, marked `已取代` with a successor
-  link or `已废弃` if abandoned. Update the number, title, status and location in the change index
+- Archive superseded records in the approved set as `已取代` with a successor link, or `已废弃` if abandoned.
+  Report others without delaying an unambiguous archive. Update the number, title, status and location in the change index
   (`docs/specs/changes/index.md`) if the project maintains one.
 
 ## Workflow
 
 1. Apply [closure authorization](#closure-authorization) to the candidate or confirmed sweep.
-2. Reuse the complete READY receipt for the reviewed state. In the same task, an unchanged worktree
+2. Verify the complete READY receipt against the reviewed state. In the same task, an unchanged worktree
    and intact receipt/status outputs suffice. Across tasks in Git, the reviewed commit must resolve
    and the recorded outputs must be intact. A later commit containing a dirty-worktree receipt cannot
    establish that identity. A newer branch head alone does not invalidate an immutable reviewed commit.
    Outside Git, verify content and scope against the [reviewed input snapshot](feature-done.md#outside-git).
-   If no reliable comparison is possible, rerun delivery before archiving. If the receipt is incomplete or invalid, the verdict
-   is not READY, or the reviewed state cannot be verified, leave the candidate active and route back
-   to `feature-done`. A valid receipt carries its checks and reviews into archive.
-3. For each candidate, draft the durable present-tense facts, lifecycle status changes, archive note, and optional index update without applying them. A stable READY receipt proves the historical delivery, not today's product behavior: validate every pending current-truth fact against present implementation evidence, current domain documents, and later active/successor changes. Do not merge a stale fact merely because the old receipt remains valid. If pruning still leaves independently changing responsibilities in one document, finish an otherwise unambiguous archive and report a nonblocking restructuring proposal; uncertain fact ownership remains a user question. Do not bundle the restructuring into the archive unless the user authorized it. Stop on unresolved supersession or contradiction with an Accepted ADR until the governing decision is resolved.
+   If verification fails, leave the record active and return to `feature-done` to rerun delivery before archiving.
+   Otherwise reuse the receipt's checks and reviews.
+3. Check each proposed fact against the current implementation, area docs and later changes. Draft the
+   [outputs](#outputs) without applying them. If independent responsibilities remain together after pruning, finish an
+   otherwise unambiguous archive and report a nonblocking restructuring proposal. Uncertain fact ownership
+   remains a user question. Resolve disputed supersession or conflicts with Accepted ADRs before proceeding.
 4. Apply the [archive batch](#archive-batch) once for the complete approved set.
 
 ## Archive batch
@@ -62,15 +60,16 @@ using pre-move paths and links. New documents need only an after copy. Include e
 
 Run [the bundled link relocator](../../scripts/relocate-markdown-links.cjs) with
 `--archive <docs-directory> <temporary-directory> <NNN-slug> [<NNN-slug> ...]` before any rename.
-It checks the batch, moves whole directories including untracked files, redirects incoming links in
-`specs/changes/` (including archived records and the index), applies the edits and checks affected links.
+It checks incoming links across `docs/`. Replace area doc links to archived features with
+[current facts](#current-truth-document-discipline). Report frozen ADR links. For other approved link-only
+updates outside `specs/changes/`, stage identical copies. The tool moves whole directories including untracked files.
 On failure it restores the batch. Stop and inspect any reported recovery failure before retrying.
 
 ## Current-Truth Document Discipline
 
 - **Replace, don't append**: merging rewrites the sections that changed; superseded statements are deleted, not stacked. The document always reads as a single consistent present tense.
-- **Responsibility boundaries**: organize area documents by coherent product/system responsibility, not length. After pruning, split independently changing responsibilities while keeping coupled facts together; each detailed fact has one owner. An existing file may remain a concise overview when useful.
-- **Freshness header**: first line under the title is `> 最后核对:YYYY-MM-DD`, updated on every merge. Keep feature/source identifiers in the archive note, proof bundle, or commit message, not in the domain header. A stale date is a visible distrust signal.
+- **Responsibility boundaries**: organize area documents by responsibility, not length. Split independently changing responsibilities only with user approval. Keep coupled facts together. Each detailed fact has one owner. An existing file may remain a concise overview when useful.
+- **Freshness header**: update `> 最后核对:YYYY-MM-DD` directly below the title on every merge. Keep feature/source identifiers in the archive note, proof bundle or commit message, not in the domain header.
 - Describe current behavior and link governing ADRs for rationale. For recurring risks, link representative regression tests beside the rule when useful. Keep implementation details, logs and history out of area docs. Extract lasting facts instead of listing archived changes or linking to `docs/specs/changes/archive/*`.
 - Merge only durable rules verified against current behavior. Keep diagrams that mix those rules with feature-specific details or delivery evidence in the feature archive. Link to an existing diagram that already explains those rules. Move a feature diagram and its editable source together beside the domain document only if the domain needs the diagram, its entire content is verified as current, and it is no longer needed as delivery evidence. Update affected links after the move.
 
@@ -78,11 +77,11 @@ On failure it restores the batch. Stop and inspect any reported recovery failure
 
 - Only close eligible records with a verified READY receipt. Drafts and records awaiting implementation
   (`草稿` or `已确认`) stay active.
-- Preserve archived history and leave implementation code untouched.
+- Leave implementation code untouched. In archived records, only redirect links to moved features.
 
 ## Validation
 
 - Confirm current truth reflects present behavior under the document discipline above.
 - Confirm each archived directory is at its expected path, its spec has the final status, and superseded specs link their successor.
-- Confirm every local Markdown link in each moved directory and all redirected incoming links resolve after the final move and edits.
-- Report which documents were touched, which features were archived, and any ADR follow-ups.
+- Use the tool's link checks. Recheck only links affected by later edits.
+- Report archived features, the tool's updated file list and any ADR follow-ups.

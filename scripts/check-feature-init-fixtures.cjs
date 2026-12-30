@@ -185,6 +185,8 @@ function validateFixtures() {
     "conversation-collaboration-drift",
     "conversation-default-slice-feedback",
     "conversation-status-preserves-checkpoint",
+    "conversation-finish-current-goal",
+    "conversation-resume-after-investigation",
     "conversation-early-feedback-plan",
     "conversation-record-revisions",
     "conversation-record-preflight",

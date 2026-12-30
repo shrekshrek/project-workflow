@@ -18,7 +18,8 @@ description: "Revise a materially wrong accepted or delivered-but-unarchived con
 
 Unaccepted drafts may be edited directly; acceptance follows the user's decisions, not the file's status label.
 If agreed behavior is unchanged and the code is wrong, fix the code instead of revising the requirements.
-Then explicitly rerun `feature-done`; it replaces the delivery verdict and handles any `已实现` → `已确认` rollback.
+If delivery was already checked, report the fix and propose a [`feature-done` rerun](feature-done.md#reviewer-execution)
+to update the verdict and status.
 
 ## Inputs
 

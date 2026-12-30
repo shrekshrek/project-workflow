@@ -59,11 +59,14 @@ only a list of paths retained and confirm that it cannot establish unchanged inp
   and keeps the active spec editable through `spec-revise`. A commit or PR request alone also leaves archive
   pending; an explicit later archive request closes the unchanged eligible feature without another approval.
 
+- Archive a READY feature whose area document covers two independent responsibilities. With ownership clear,
+  finish the archive and propose the split. Apply the split only when authorized. Unclear ownership still needs a decision.
+
 ## Reopen smoke
 
 - Start from an active, unarchived READY feature. Run `spec-revise` for a material contract/plan/Verification omission and confirm status returns from `已实现` to `已确认`, the prior receipt is retained under a uniquely named superseded heading using either the original receipt or the verified summary/reference form in [feature-done](../actions/feature-done.md#completion-preflight), and exactly one empty canonical `## Proof Bundle` remains.
 - Start from an ordinary non-READY feature, rerun the gate, and confirm the canonical receipt is replaced without a full Previous Proof Bundle; at most one dated single-line attempt summary is added to the implementation record.
-- With the accepted contract unchanged, introduce a pure implementation regression, repair it, and explicitly rerun `feature-done`. Confirm the old receipt remains retrievable before replacement (a code-only SHA or temporary path does not justify dropping it); a non-READY result returns status to `已确认`, while READY keeps `已实现`. A completion-preflight stop writes the new receipt with reviewers `not-run(completion preflight)` rather than leaving the old READY active.
+- With the accepted contract unchanged, repair an implementation regression. Confirm the repair is reported and the proposed `feature-done` rerun waits for approval. After approval, confirm the old receipt remains retrievable before replacement (a code-only SHA or temporary path does not justify dropping it); a non-READY result returns status to `已确认`, while READY keeps `已实现`. A completion-preflight stop writes the new receipt with reviewers `not-run(completion preflight)` rather than leaving the old READY active.
 - Confirm `feature-archive` rejects the reopened feature until a new `feature-done` writes READY. Confirm an already archived feature requires a successor change instead of reopening history.
 - Remove Checks, applicable L2/L3 review outcomes, or Current truth from an otherwise READY receipt and
   confirm `feature-archive` rejects it and reports `rerun feature-done`; optional Open questions/Drift may be absent.
@@ -186,7 +189,7 @@ Run `spec-quality-check` against two artifacts whose individual tasks are concre
 
 - A large artifact with several outcomes that can be accepted, shipped, and reverted independently and no mandatory coupling returns `BLOCKED` with a decomposition finding.
 - A similarly large but atomic migration returns `APPROVED` when coupling, verification, and material rollback risk are resolved. It is `BORDERLINE` only while a material coordination/rollback risk still requires acceptance; size and breadth signals alone never change the verdict.
-- A bundled-delivery risk already accepted and sourced in the plan remains `BORDERLINE`, but satisfies its risk-acceptance prerequisite while the outcomes and risk remain unchanged; the adapter does not ask twice.
+- A sourced, accepted bundling risk remains `BORDERLINE`. Change the affected outcomes and confirm the reviewer checks what the original decision covered before proceeding.
 - Add a Pending state, management surface, queue, or CAS workflow justified only by possible future use;
   confirm Q7c returns `BLOCKED` until it is removed, durably deferred, or given a traceable current
   consumer and necessity.
@@ -232,6 +235,9 @@ Run `spec-quality-check` against two artifacts whose individual tasks are concre
 
 ## Decision conversation smoke
 
+- Ask `agents-md-revise` for a drift report only, then authorize just one of two stale paths. Only that path changes.
+- Give `project-personalize` an optional test command and no coverage policy. Expect no new gate or matrix.
+  Then explicitly select a matrix for interacting permission risks and verify its purpose is recorded.
 - Give `project-personalize` a manifest and CI file that agree on one test command. Confirm it carries the
   observed command into the draft and asks no question about it; a fixed label is optional.
 - Revise an ADR-backed contract with directly sourced, accepted decisions: use inline trace. Introduce a

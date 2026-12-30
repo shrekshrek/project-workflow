@@ -27,10 +27,8 @@ Do not use to rewrite historical feature specs, create backlog items, or make su
 ## Outputs
 
 - Drift report with objective evidence.
-- Convention edits authorized by the current request or an explicit follow-up decision.
+- Guidance Placement audit with evidence-backed keep/move/create/delete/mechanize proposals.
 - Summary of applied changes and follow-up manual review.
-- A Guidance Placement audit with evidence-backed keep/move/create/delete/mechanize proposals; apply only
-  changes authorized by the current request or an explicit follow-up decision.
 
 ## Guidance Placement Contract
 
@@ -59,14 +57,14 @@ owner. Nested guidance states differences only; never create it for directory sy
    Compare collaboration rules with their canonical action and current template, especially continuation,
    checkpoints and scope stops. Show conflicting clauses and distinguish an intentional project exception
    from inherited template drift; a newer plugin is not authority to overwrite project policy. If intent is
-   unclear, ask; otherwise apply only the authorized narrow synchronization, preserving local conventions.
+   unclear, ask. Preserve local conventions.
 5. For each mismatch, record the old text, observed state, evidence source, exact affected subtree, and a
    narrow keep/move/create/delete/mechanize patch. Exclude preferences and weak pattern guesses.
 6. Ask only about material ambiguity or genuinely new policy. Objective stale-value synchronization proceeds
    under the current request without a separate decision round.
 7. Draft the proposed patches without editing the worktree. Use an inline trace for repository- or user-sourced synchronization and the [decision-completeness auditor](../reviewers/decision-completeness-auditor.md#dispatch-boundary) only for unconfirmed high-impact policy or conflicting/weak evidence.
-8. Summarize the patch, apply only authorized convention changes, then validate the changed commands, paths, placeholders,
-   nested inheritance, alias content, and absence of parent duplication.
+8. Summarize the patch. Apply only convention changes authorized by the current request or an explicit
+   follow-up decision, then validate the result.
 
 ## Reviewer Execution
 
@@ -76,7 +74,6 @@ For an applicable audit, follow the [reviewer execution contract](../reviewers/R
 
 - Only project conventions are in scope.
 - Critical objective drift is prioritized over nice-to-have style opinions.
-- Apply only convention changes authorized by the current request or an explicit follow-up decision.
 - Specific new convention text must be traceable to observed project state or an explicit user decision.
 - Moving text out of root requires evidence that no remaining consumer exists outside the target subtree.
 - Placement and aliases follow the Guidance Placement Contract above.

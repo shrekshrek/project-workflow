@@ -88,6 +88,12 @@ checkSection(planning, "Execution preview", [
 checkSection(planning, "Document updates and context", [
   /each rule one owner/i, /check links from the referring file/i,
 ], ["feature-done.md#receipt-history"]);
+checkSection(planning, "Implementation Scope Stop", [
+  /prioritize[^.]*agreed goal[^.]*blockers/i,
+  /recommend deferring[^.]*independent improvements[^.]*unless the user changes priorities/i,
+  /after each step[^.]*show the result[^.]*evidence.*if work remains[^.]*what comes next[^.]*how you'll check it/i,
+  /after closure[^.]*assent[^.]*only[^.]*confirm\w* completion/i,
+]);
 checkSection(planning, "Outputs and validation", [
   /omit skill names and workflow rules unless asked or needed for a decision/i,
 ]);
@@ -115,7 +121,8 @@ requirePatterns(planning, [
   ["step order follows dependencies and risks", /steps?[^.]*dependenc\w+[^.]*risk/i],
   ["each proposal explains the work, impact, check and what the result helps the user judge", /Before each step[^.]*what you will do[^.]*what it affects[^.]*how you will check it[^.]*what result you will show[^.]*what the user can judge from it/i],
   ["initial trial request stays read-only", /initial request is read-only[^.]*trial/i],
-  ["local corrections keep the handoff", /after a local correction[^.]*show the result.*if work remains[^.]*asking whether[^.]*pending step[^.]*how you'll check it/i],
+  ["return after an interruption", /interrupt\w*[^.]*result.*pending step[^.]*how you'll check it[^.]*ask whether to resume/i],
+  ["respect changed direction", /respect[^.]*pauses[^.]*cancellations[^.]*changed priorities/i],
   ["agreement is specific to this step", /End the turn with this proposal\. Wait for the user's explicit\s+agreement to this step in a later reply before writing files, running a trial or implementing[\s\S]*Agreement to a business rule settles that choice only/i],
   ["batched context-preserving updates", /Answer the current question first[\s\S]*Batch writeback[\s\S]*exclusions, unresolved questions, permission limits/i],
   ["in-place record maintenance", /without[\s\S]*reconstructing revision history[\s\S]*Update affected sections in place[\s\S]*failures and evidence applicability/i],
@@ -139,9 +146,6 @@ forbidPatterns(planning, [
   ["legacy required handoff blocker", /required decision, selection, or handoff/i],
   ["keyword-driven routing", /no full-lane trigger applies|Use light lane only when all are true|Architecture-shaped work remains ordinary FULL/i],
 ]);
-requirePatterns(archive, [
-  ["responsibility-led current-truth evolution", /finish an otherwise unambiguous archive[\s\S]*nonblocking restructuring proposal[\s\S]*uncertain fact ownership remains a user question[\s\S]*organize area documents by coherent product\/system responsibility, not length[\s\S]*split independently changing responsibilities[\s\S]*each detailed fact has one owner/i],
-]);
 checkSection(quality, "Use When", ["`N/A(route: spec-revise)`", /before mechanical checks/i]);
 checkSection(quality, "Inputs", [/user statement/i, /accepted source/i, /replacement/i, /supersed/i]);
 checkSection(quality, "Requirements Reconciliation", ["`ALIGNED`"], [
@@ -156,6 +160,7 @@ checkSection(quality, "Reviewer Execution", [
 ], [execution]);
 checkSection(quality, "Verdict and continuation", [
   "`APPROVED`", "`BORDERLINE`", "`BLOCKED`",
+  /BORDERLINE[^.]*residual risk[^.]*explicit decision[^.]*before[^.]*implementation/i,
   /user has accepted the reviewed approach and authorized implementation[^.]*已确认/i,
 ], ["feature-init.md#recording-permission"]);
 checkSection(reviewer, "Requirements Reconciliation", [
@@ -171,7 +176,8 @@ forbidPatterns(quality, [
 
 checkSection(revision, "Use When", [
   /latest instruction materially changes [^.]*accepted behavior[^.]*does not name this action/i,
-]);
+  /unchanged[^.]*fix the code/i, /propose[^.]*rerun/i,
+], ["feature-done.md#reviewer-execution"]);
 checkSection(revision, "Workflow", [
   /If a Blueprint handoff is supplied or the active record depends on one, \[verify the current handoff\]/i,
   /before writing\. Pause affected edits if verification fails/i,
@@ -257,13 +263,27 @@ checkSection(archive, "Closure authorization", [
   /named feature or a specified set confirms/i, /push or PR submission alone leaves archive pending/i,
 ]);
 checkSection(archive, "Inputs", [], ["feature-done.md" + receipt]);
+checkSection(archive, "Outputs", [
+  /superseded.*approved set/i, /report.*others.*without delaying/i,
+]);
 checkSection(archive, "Workflow", [
+  /complete READY receipt.*reviewed state/i, /leave the record active/i, /reuse the receipt's checks and reviews/i,
+  /current implementation, area docs and later changes/i,
   /outside Git[^.]*content and scope/i, /rerun delivery before archiving/i,
+  /finish an otherwise unambiguous archive[^.]*nonblocking restructuring proposal/i,
+  /uncertain fact ownership remains a user question/i,
 ], ["feature-done.md#outside-git", "#archive-batch"]);
 checkSection(archive, "Archive batch", [
   "--archive", "`before/`", "`after/`", /before any rename/i, /restores the batch/i,
-], ["../../scripts/relocate-markdown-links.cjs"]);
+  /incoming links.*`docs\/`/i, /frozen ADR/i,
+], ["../../scripts/relocate-markdown-links.cjs", "#current-truth-document-discipline"]);
+checkSection(archive, "Validation", [
+  /tool's link checks/i, /recheck only links affected by later edits/i, /updated file list/i,
+  /final status/i, /superseded specs link their successor/i,
+]);
 checkSection(archive, "Current-Truth Document Discipline", [
+  /responsibility, not length/i, /split independently changing responsibilities only with user approval/i,
+  /each detailed fact has one owner/i,
   /recurring[^.]*link[^.]*representative regression tests/i,
 ]);
 checkSection("docs/actions/spec-reconcile.md", "Workflow", [], ["feature-archive.md#archive-batch"]);
@@ -278,12 +298,14 @@ requirePatterns("docs/reviewers/spec-reviewer.md", [
   ["actual accepted baseline", /accepted observable behavior[\s\S]*feature record[\s\S]*Missing optional files/i],
 ]);
 
+checkSection("docs/spec-driven.md", "3. 记录结论，不打断对话", ["新会话"], ["actions/feature-init.md#implementation-scope-stop"]);
 requirePatterns("docs/spec-driven.md", [
   ["observations and acceptance distinct", /试验观察[\s\S]*接受规则[\s\S]*交付证据/],
   ["active revision versus successor boundary", /活动且未归档[\s\S]*spec-revise[\s\S]*已归档[\s\S]*successor feature/],
   ["stage-matched verification guide", /开发前只解决[\s\S]*开发中用聚焦检查[\s\S]*开发后/],
 ]);
 forbidPatterns("docs/spec-driven.md", [
+  ["blanket permission reuse on resume", /沿用已确认的范围和授权/],
   ["legacy mandatory deferred tracking", /先把暂缓结果持久化到既有 Issue\/PM/],
   ["legacy risk-size phase labels", /large\s*\/\s*extra-large/i],
   ["ambiguous all-change successor rule", /确认并开始实施后冻结,变更 = 起新功能目录|^### 变更需求 = 起新功能目录$/m],
@@ -359,8 +381,12 @@ forbidPatterns("docs/actions/project-personalize.md", [
   duplicateApproval,
   ["duplicate approval choreography", /before approval|consolidated approval/i],
 ]);
-requirePatterns(guidance, [
-  ["current-request authorization", /authorized by the current request/i],
+checkSection(guidance, "Workflow", [
+  /apply only[^.]*authorized by the current request[^.]*follow-up decision/i,
+]);
+checkSection("docs/actions/project-personalize.md", "Invariants", [
+  /test layers[^.]*coverage gates[^.]*release suites[^.]*repository evidence or user decisions/i,
+  /existing matrix[^.]*command and purpose/i, /new one[^.]*explicit[^.]*interacting risks[^.]*release\/compliance/i,
 ]);
 forbidPatterns(guidance, [
   duplicateApproval,

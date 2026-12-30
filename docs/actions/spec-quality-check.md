@@ -50,8 +50,7 @@ for the affected scope and record independent or main-session execution. A revie
 
 - `APPROVED`: required checks pass, critical direction questions are resolved, acceptance is actionable and
   every applicable review boundary completed reliably. The delivery verdict `READY` belongs to [`feature-done`](feature-done.md).
-- `BORDERLINE`: a concrete residual risk is identified with an explicit decision needed before affected
-  implementation; reuse existing unchanged risk acceptance instead of asking twice.
+- `BORDERLINE`: a concrete residual risk requires an explicit decision before affected implementation.
 - `BLOCKED`: a material mismatch, unsupported decision, unexecutable acceptance or missing required evidence
   prevents reliable implementation. State the specific gap and next useful action.
 

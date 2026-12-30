@@ -30,6 +30,8 @@ function mapPath(file, moves) {
 
 const stat = file => fs.lstatSync(file, { throwIfNoEntry: false });
 const read = file => fs.readFileSync(file, "utf8");
+// Accepted ADRs may be marked superseded, but their body stays frozen.
+const frozenStatus = /^[ \t*-]*(?:状态|Status)[ \t*]*[:：][ \t*]*(?:Accepted|Superseded)\b.*$/im;
 
 function prepareBatch(docs, stage, names) {
   const changes = path.join(docs, "specs/changes");
@@ -58,14 +60,17 @@ function prepareBatch(docs, stage, names) {
     const relative = path.relative(after, draft);
     const file = path.join(docs, relative);
     const snapshot = path.join(before, relative);
-    if (!["specs", "adr"].includes(relative.split(path.sep)[0]) ||
-        (within(file, changes) && file !== path.join(changes, "index.md") && mapPath(file, moves) === file) ||
+    if ((within(file, changes) && file !== path.join(changes, "index.md") && mapPath(file, moves) === file) ||
         fs.realpathSync(path.dirname(file)) !== path.dirname(file) || (stat(file) && !stat(file).isFile())) {
       throw new Error(`Invalid archive edit: ${file}`);
     }
     const original = stat(file) ? read(file) : null;
     if ((snapshots.delete(snapshot) ? read(snapshot) : null) !== original) throw new Error(`File changed since staging: ${file}`);
-    edits.set(file, { original, content: read(draft) });
+    const content = read(draft);
+    if (!["specs", "adr"].includes(relative.split(path.sep)[0]) && content !== original) {
+      throw new Error(`Expected identical copies for link-only updates: ${file}`);
+    }
+    edits.set(file, { original, content });
   }
   if (snapshots.size) throw new Error(`Missing after copy for ${[...snapshots][0]}`);
   for (const from of moves.keys()) {
@@ -74,7 +79,7 @@ function prepareBatch(docs, stage, names) {
       throw new Error(`Missing prepared lifecycle change: ${from}/spec.md`);
     }
   }
-  return { moves, edits, scan: changes, archive };
+  return { moves, edits, scan: docs, changes, archive };
 }
 
 // Compatibility mode: the caller already renamed a single directory.
@@ -87,10 +92,11 @@ function afterRename(from, to) {
   return { moves: new Map([[from, to]]), edits: new Map(), scan: archiveMove ? changes : to };
 }
 
-function relocate({ moves, edits, scan, archive }) {
+function relocate({ moves, edits, scan, changes, archive }) {
   const reverse = new Map([...moves].map(([from, to]) => [to, from]));
   const checks = [];
   const writes = new Map();
+  const blocked = [];
   const files = new Set(walkMarkdown(scan).map(file => archive ? file : mapPath(file, reverse)));
   for (const file of edits.keys()) files.add(file);
 
@@ -98,6 +104,11 @@ function relocate({ moves, edits, scan, archive }) {
     const output = mapPath(file, moves);
     const staged = edits.get(file);
     const original = staged ? staged.original : read(archive ? file : output);
+    const unstaged = archive && !staged && !within(file, changes);
+    const frozen = archive && within(file, path.join(scan, "adr")) && frozenStatus.test(original ?? "");
+    if (frozen && staged && original.replace(frozenStatus, "") !== staged.content.replace(frozenStatus, "")) {
+      throw new Error(`Cannot edit frozen ADR body: ${file}`);
+    }
     // Existing, unrelated links in a stationary index or area document stay untouched.
     const previous = staged && file === output ? new Set(destinations(original ?? "")) : null;
     const updated = rewriteDestinations(staged?.content ?? original, token => {
@@ -111,7 +122,11 @@ function relocate({ moves, edits, scan, archive }) {
       if (!target) return token;
       const oldPath = target.path ? path.resolve(path.dirname(file), target.path) : file;
       const newPath = mapPath(oldPath, moves);
-      if (!affected && oldPath === newPath && !edits.has(oldPath)) return token;
+      if (!affected && oldPath === newPath && (unstaged || !edits.has(oldPath))) return token;
+      if (oldPath !== newPath && (frozen || unstaged)) {
+        blocked.push(`${frozen ? "frozen ADR" : "unstaged link"}: ${file} -> ${token}`);
+        return token;
+      }
       checks.push({ output, token, newPath, fragment: target.fragment });
       if (!target.path || (file === output && oldPath === newPath)) return token;
       let relative = path.relative(path.dirname(output), newPath).split(path.sep).join("/") || ".";
@@ -136,6 +151,7 @@ function relocate({ moves, edits, scan, archive }) {
     }
   }
 
+  if (blocked.length) throw new Error(blocked.join("\n"));
   verify(true);
   // Undo in reverse order so relocated records are restored before their directories move back.
   const undo = [];
@@ -170,6 +186,9 @@ function relocate({ moves, edits, scan, archive }) {
     throw error;
   }
   console.log(`Archive links OK: ${moves.size} moves, ${checks.length} destinations checked, ${writes.size} files updated.`);
+  const root = archive ? path.dirname(scan) : process.cwd();
+  const updated = [...writes.keys()].map(file => path.relative(root, file).split(path.sep).join("/"));
+  console.log(`Updated files: ${JSON.stringify(updated.sort())}`);
 }
 
 const args = process.argv.slice(2);
