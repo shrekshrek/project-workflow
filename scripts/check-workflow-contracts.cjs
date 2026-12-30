@@ -131,7 +131,7 @@ requirePatterns(planning, [
   ["step order follows dependencies and risks", /steps?[^.]*dependenc\w+[^.]*risk/i],
   ["each proposal explains the work, impact, check and what the result helps the user judge", /Before each step[^.]*what you will do[^.]*what it affects[^.]*how you will check it[^.]*what result you will show[^.]*what the user can judge from it/i],
   directTask,
-  ["trials keep step confirmation", /start all other work read-only\.[^a-z]*trials always require step-by-step confirmation/i],
+  ["trials and other work start read-only and require step confirmation", /for trials and all other work, start read-only and confirm each step\./i],
   ["return after an interruption", /interrupt\w*[^.]*result.*pending step[^.]*how you'll check it[^.]*ask whether to resume/i],
   ["respect changed direction", /respect[^.]*pauses[^.]*cancellations[^.]*changed priorities/i],
   ["agreement is specific to this step", /End the turn with this proposal\. Wait for the user's explicit\s+agreement to this step in a later reply before writing files, running a trial or implementing[\s\S]*Agreement to a business rule settles that choice only/i],
