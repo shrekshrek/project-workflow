@@ -18,7 +18,8 @@ This file is the cross-tool source of truth for working in this repository. Keep
 
 ## Change Workflow
 
-- Propose one development step and its visible result. Wait for the user to agree, then complete that step and report back. Wait again before the next step. Use bounded, authorized trials for consequential unknowns. Separate observations from agreed expectations.
+- After inspection, directly complete an explicitly requested, clearly scoped, standalone low-risk task and report the verification results.
+- For trials and other development, propose one step and its visible result. Wait for the user to agree, then complete that step and report back. Wait again before the next step. Use bounded, authorized trials for consequential unknowns. Separate observations from agreed expectations.
 - Handle ordinary details within the step. If it changes, pause, explain the impact and agree on a revision. Update accepted records through `spec-revise`.
 - Use `feature-init` for tracked acceptance, handoff, durable changes or material risk. Reuse an active Feature Spec or start one (`spec.md`). For a local fix restoring agreed behavior without those needs, skip the record and report checks.
 - Read Domain Specs (`docs/specs/<area>.md`) for current rules and the active Feature Spec for changes. Exclude `docs/specs/changes/archive/` from current-state searches. Use it for history. Keep shared plans in Blueprint, design details in `spec.md` or `design.md` and architecture rationale in ADRs.

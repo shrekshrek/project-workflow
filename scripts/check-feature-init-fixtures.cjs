@@ -178,6 +178,8 @@ function validateFixtures() {
     "conversation-progressive-verification-fail-fast",
     "conversation-long-run-progress-limits",
     "conversation-no-micro-approval",
+    "no-artifact-multifile-refactor",
+    "conversation-standalone-check",
     "conversation-scope-of-agreement",
     "conversation-executed-step-handoff",
     "conversation-source-to-consumer",

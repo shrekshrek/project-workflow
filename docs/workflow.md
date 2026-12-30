@@ -583,9 +583,9 @@ sub-flow。仅新增文件、调整模块内部结构或普通移动/重命名�
 
 ### 3.2 实现阶段
 
-本步内的实现和相关测试一起完成。发现需要改变已商量好的做法或结果时，先说明影响，商量调整。
+符合 [feature-init](actions/feature-init.md#feature-init) 直接执行条件的独立任务，完成后报告验证结果。试验和其他开发逐步说明做法、影响和验证方式，等用户确认再动手。
 
-每步先说清要做什么、会影响什么、怎样验证，等用户确认再动手。做完展示结果和差异，提出下一步，等用户决定。详见 [feature-init](actions/feature-init.md#implementation-scope-stop)。
+本步内的实现和相关测试一起完成。做法或结果需要改变时，先说明影响，商量调整。完成后展示结果和差异，还有下一步时等用户决定。详见[交接约定](actions/feature-init.md#implementation-scope-stop)。
 
 ### 3.3 交付阶段:delivery receipt
 

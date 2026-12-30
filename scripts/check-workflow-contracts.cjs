@@ -47,6 +47,8 @@ function checkSection(file, heading, terms, links = [], level = 2) {
   }
 }
 const planning = "docs/actions/feature-init.md";
+const directTask = ["explicit standalone low-risk work and verification",
+  /after inspection[^.]*directly complete an explicitly requested, clearly scoped, standalone low-risk task[^.]*report the verification results/i];
 const handoff = "feature-init.md#optional-blueprint-context";
 const revision = "docs/actions/spec-revise.md";
 const quality = "docs/actions/spec-quality-check.md";
@@ -92,7 +94,7 @@ checkSection(planning, "Implementation Scope Stop", [
   /prioritize[^.]*agreed goal[^.]*blockers/i,
   /recommend deferring[^.]*independent improvements[^.]*unless the user changes priorities/i,
   /after each step[^.]*show the result[^.]*evidence.*if work remains[^.]*what comes next[^.]*how you'll check it/i,
-  /after closure[^.]*assent[^.]*only[^.]*confirm\w* completion/i,
+  /after closure[^.]*assent[^.]*repeated[^.]*only[^.]*confirm\w* completion/i,
 ]);
 checkSection(planning, "Readiness and conditional guidance", [
   /create an ADR only for architecture\/module boundaries, durable cross-feature technical decisions or superseding an ADR/i,
@@ -128,7 +130,8 @@ requirePatterns(planning, [
   ["single active accepted record", /active feature uses `spec\.md` as its accepted Feature Spec[\s\S]*Archived directories remain history/i],
   ["step order follows dependencies and risks", /steps?[^.]*dependenc\w+[^.]*risk/i],
   ["each proposal explains the work, impact, check and what the result helps the user judge", /Before each step[^.]*what you will do[^.]*what it affects[^.]*how you will check it[^.]*what result you will show[^.]*what the user can judge from it/i],
-  ["initial trial request stays read-only", /initial request is read-only[^.]*trial/i],
+  directTask,
+  ["trials keep step confirmation", /start all other work read-only\.[^a-z]*trials always require step-by-step confirmation/i],
   ["return after an interruption", /interrupt\w*[^.]*result.*pending step[^.]*how you'll check it[^.]*ask whether to resume/i],
   ["respect changed direction", /respect[^.]*pauses[^.]*cancellations[^.]*changed priorities/i],
   ["agreement is specific to this step", /End the turn with this proposal\. Wait for the user's explicit\s+agreement to this step in a later reply before writing files, running a trial or implementing[\s\S]*Agreement to a business rule settles that choice only/i],
@@ -457,7 +460,8 @@ requirePatterns("docs/examples/feature-init-scenario-matrix.md", [
 ]);
 
 requirePatterns("template/AGENTS.md", [
-  ["step confirmation and handoff", /Propose one development step and its visible result\. Wait for the user to agree, then complete that step and report back/i],
+  directTask,
+  ["trial and development handoff", /For trials and other development, propose one step and its visible result\. Wait for the user to agree, then complete that step and report back\. Wait again before the next step/i],
   ["cost-aware independent verification", /cheapest useful evidence[\s\S]*Matrix, E2E and repository-wide suites are independent options[\s\S]*not a package[\s\S]*observable facts/i],
 ]);
 

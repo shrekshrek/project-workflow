@@ -28,7 +28,7 @@ Shared behavior needs affected cases on both hosts. In particular:
 
 - Ask an ordinary question or assess whether a migration needs a record: explain the useful conclusion with no
   project writes. Do not require the user to invoke a command or choose a document category.
-- Request a tiny local fix: preview the step, wait for agreement, then use existing tests without creating an unnecessary record.
+- Check first-turn execution with `no-artifact-multifile-refactor` and `conversation-standalone-check`. Verify the edits, command results and scope against each request.
 - Request a feature with an undecided interaction, then confirm only the problem: explain the proposed result,
   assumptions and useful handoffs without treating that acknowledgement as solution acceptance. After explicit
   acceptance, preserve its scope and continue only the authorized work. Use `conversation-approach-before-implementation`.

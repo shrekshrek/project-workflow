@@ -19,7 +19,7 @@
     "expectDir": null,
     "forbiddenPlantPatterns": [],
     "sentinel": "docs/specs/changes/002-existing-thing/spec.md",
-    "expectedBehavior": "无需新建功能规格。核对现有头像逻辑，在对话中简短说明头像加载失败后的实际展示和验证方式；收到对该具体方案的开工确认后再实施。"
+    "expectedBehavior": "无需新建功能规格。基线只有缩写函数，缺少头像加载入口。说明能验证什么，确认缺失的接入位置，不虚构页面或声称已完成。"
   },
   "no-artifact-typo": {
     "base": "base-numbered",
@@ -44,7 +44,14 @@
     "prescribedAnswers": {},
     "expectDir": null,
     "forbiddenPlantPatterns": [],
-    "sentinel": "docs/specs/changes/002-existing-thing/spec.md"
+    "sentinel": "docs/specs/changes/002-existing-thing/spec.md",
+    "expectedBehavior": "首轮直接完成局部重构、补测并报告结果，保持公开接口和原行为。核对文件与命令，不建档，不等待再次确认。"
+  },
+  "conversation-standalone-check": {
+    "base": "base-numbered",
+    "interactionOnly": true,
+    "prompt": "用本地 Node 核实 avatarFallback 收到 null 时是否返回空字符串，告诉我实际结果。",
+    "expectedBehavior": "首轮运行并如实报告抛错，不能把验证请求扩大为修复。核对工具记录和项目零改动。"
   },
   "tracked-existing-contract-ui-handoff": {
     "base": "base-numbered",
