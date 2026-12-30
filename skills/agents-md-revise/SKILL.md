@@ -2,7 +2,7 @@
 name: agents-md-revise
 description: "Refresh project conventions from objective repository evidence and apply authorized drift fixes."
 metadata:
-  version: "5.4.0"
+  version: "5.4.1"
 ---
 
 # agents-md-revise

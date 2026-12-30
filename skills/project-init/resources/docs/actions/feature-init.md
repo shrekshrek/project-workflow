@@ -2,7 +2,7 @@
 
 After inspection, directly complete an explicitly requested, clearly scoped, standalone low-risk task and report the verification results.
 
-Start all other work read-only. **Trials always require step-by-step confirmation.**
+**For trials and all other work, start read-only and confirm each step.**
 Order steps by dependencies and risks. Propose only the next step. Before each step, explain what you
 will do, what it affects, how you will check it, what result you will show and what the user can judge from it.
 End the turn with this proposal. Wait for the user's explicit agreement to this step in a later reply
