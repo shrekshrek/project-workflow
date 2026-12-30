@@ -2,7 +2,7 @@
 name: spec-reconcile
 description: "Reconcile objective contradictions among Feature Specs, Domain Specs, ADRs, and optional implementation evidence."
 metadata:
-  version: "5.3.8"
+  version: "5.3.9"
 ---
 
 # spec-reconcile

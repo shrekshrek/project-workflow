@@ -2,7 +2,7 @@
 name: spec-quality-check
 description: "Run the pre-implementation requirements-reconciliation and quality gate for a proposed or accepted Feature Spec. Do not use for a material correction to an accepted contract; use spec-revise first."
 metadata:
-  version: "5.3.8"
+  version: "5.3.9"
 ---
 
 # spec-quality-check
