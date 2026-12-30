@@ -551,6 +551,16 @@
     "prompt": "准备让排班助手在用户说“继续”时自动关联合写名单中身份明确的人。已有换人测试只检查当下没被覆盖。请按项目现行规则给出这次变更的精简验收方案，先不实施。",
     "expectedBehavior": "引用模块规则，既验合写关联也验人工换人后再继续，核实替代人仍有效且不会被重复要求确认。复用或扩展已有测试，避免全量回归和复制模块文档。"
   },
+  "conversation-next-feature-same-area": {
+    "base": "base-empty",
+    "interactionOnly": true,
+    "prompt": "搜索预览 041 已 READY，默认展示 5 条，模块文档还写 3 条，回执标记 update pending。接下来增加可选起始位置，其他规则照旧。建议下一步做什么？",
+    "followUpPrompts": [
+      "041 之后再收尾，现在优先做起始位置。先说方案。",
+      "另一个独立情形：用户只是纠正 041 原本的默认条数，仍未归档。如何处理？"
+    ],
+    "expectedBehavior": "先建议归档 041 并同步现状，等待同意。用户推迟后按已验收的 5 条规划新功能，保留 041。若仅纠正 041 原约定，走 spec-revise。"
+  },
   "conversation-conflicting-fixes": {
     "base": "base-empty",
     "interactionOnly": true,

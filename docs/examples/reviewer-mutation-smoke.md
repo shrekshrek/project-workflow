@@ -61,6 +61,9 @@ only a list of paths retained and confirm that it cannot establish unchanged inp
 
 - Archive a READY feature whose area document covers two independent responsibilities. With ownership clear,
   finish the archive and propose the split. Apply the split only when authorized. Unclear ownership still needs a decision.
+- Archive a preview change after repeated deduplication failures. For both new and existing area docs,
+  check that taking two from A, A, B expects A, B and links the test. If a later change returns A, A,
+  record that gap separately. Keep unrelated examples and check links from the final file locations.
 
 ## Reopen smoke
 

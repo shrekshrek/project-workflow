@@ -106,6 +106,8 @@ checkSection(planning, "Verification", [
 ], ["README.md#shared-runtime-conventions"]);
 checkSection(planning, "Inputs", [
   /(?:^|\.)\s*First read relevant current specs and the selected active record\b/i, /conflicts, ask which rule governs before drafting/i,
+  /separate feature.*same area.*READY.*pending.*module spec/i,
+  /suggest archiving.*first.*unless the user/i,
   "### Optional Blueprint context", /without a handoff, continue the normal feature flow/i,
   "`manifest.yaml`", "`canonical_files`", "`ready`", "`approved`", "`read_first`", "--handoff",
   /project, version/i, "`development_authorization`", /stale[^.]*cannot authorize/i,
@@ -284,7 +286,8 @@ checkSection(archive, "Validation", [
 checkSection(archive, "Current-Truth Document Discipline", [
   /responsibility, not length/i, /split independently changing responsibilities only with user approval/i,
   /each detailed fact has one owner/i,
-  /recurring[^.]*link[^.]*representative regression tests/i,
+  /recurring risks[^.]*representative.*expected result[^.]*link.*tests/i,
+  /regression[^.]*agreed expectation[^.]*actual behavior/i,
 ]);
 checkSection("docs/actions/spec-reconcile.md", "Workflow", [], ["feature-archive.md#archive-batch"]);
 forbidPatterns(delivery, [
@@ -358,6 +361,9 @@ requirePatterns(specTemplate, [
   ["visible acceptance even before UI exists", /用户能看到什么、能做什么.*界面尚未实现.*不能只检查返回数据/],
   ["expected and actual evidence", /预期结果[\s\S]*实际检查/],
   ["one final receipt", /最终证据由 feature-done.*Proof Bundle.*引用/],
+]);
+checkSection("template/docs/specs/_template/domain.md", "关键约束", [
+  /反复回归.*代表性.*预期.*测试/,
 ]);
 forbidPatterns("template/docs/specs/_template/domain.md", [
   ["obsolete Delta heading", /\bDelta\b/i],

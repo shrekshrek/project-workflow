@@ -18,7 +18,7 @@ Respect user pauses, cancellations and changed priorities.
 ## Use When
 
 Keep questions, diagnosis and discussion conversational. Assess record need on request or during discovery.
-Reuse a compatible active record. Create one only for tracked acceptance, handoff, current-truth updates
+Reuse a compatible active record for the same outcome. Create one only for tracked acceptance, handoff, current-truth updates
 or material contract/risk protection. Skip it when outcome and acceptance are clear and none applies.
 A feature name, several files or multiple implementation steps do not by themselves require a record.
 
@@ -33,7 +33,9 @@ Volume never decides. Even a one-line permission change needs a record. Resolve 
 
 Resolve the explicit target root and applicable `AGENTS.md` before writes.
 Never assume the cwd is correct or dirty paths belong to this change.
-First read relevant current specs and the selected active record. Locate them by index or filename.
+First read relevant current specs and the selected active record by index or filename.
+Before starting a separate feature in the same area, check for READY work with pending updates to the
+module spec. Suggest archiving it first unless the user sets a different priority.
 Preserve accepted decisions, reasons, exclusions and open questions. For unresolved conflicts, ask
 which rule governs before drafting. Inspect only needed source and tests. Skip unrelated features
 and optional reviewers at intake. Use archives only to trace specific decisions.

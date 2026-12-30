@@ -192,6 +192,7 @@ function validateFixtures() {
     "conversation-record-preflight",
     "conversation-receipt-history",
     "conversation-preserve-selection",
+    "conversation-next-feature-same-area",
     "conversation-conflicting-fixes",
     "conversation-update-module-spec",
     "conversation-maintain-regression-scenarios",
