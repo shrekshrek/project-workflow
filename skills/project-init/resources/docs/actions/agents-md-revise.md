@@ -78,5 +78,5 @@ For an applicable audit, follow the [reviewer execution contract](../reviewers/R
 - Search for unresolved placeholders.
 - Verify updated commands and paths exist or are explicitly documented as deferred.
 - Check path matching after editing any host-specific path-scoped convention file.
-- For every nested guidance edit, verify the subtree exists, parent inheritance was considered, duplicated
-  parent rules were removed, and an adopted alias is byte-equivalent to `@AGENTS.md\n`.
+- For every nested guidance edit, verify the subtree exists, parent inheritance was considered, parent rules
+  are not repeated, distinct local constraints are preserved, and an adopted alias is byte-equivalent to `@AGENTS.md\n`.

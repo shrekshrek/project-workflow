@@ -2,7 +2,7 @@
 name: project-personalize
 description: "Adapt a target whose project evidence or partial/custom baseline must shape the working agreement, using repository evidence and user decisions."
 metadata:
-  version: "5.3.9"
+  version: "5.3.10"
 ---
 
 # project-personalize
