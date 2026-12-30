@@ -65,8 +65,8 @@ On failure it restores the batch. Stop and inspect any reported recovery failure
 - **Replace, don't append**: merging rewrites the sections that changed; superseded statements are deleted, not stacked. The document always reads as a single consistent present tense.
 - **Responsibility boundaries**: organize area documents by responsibility, not length. Split independently changing responsibilities only with user approval. Keep coupled facts together. Each detailed fact has one owner. An existing file may remain a concise overview when useful.
 - **Freshness header**: update `> 最后核对:YYYY-MM-DD` directly below the title on every merge. Keep feature/source identifiers in the archive note, proof bundle or commit message, not in the domain header.
-- Merge only durable rules verified against current behavior. Link governing ADRs for rationale. Keep implementation details, logs, change history and links to `docs/specs/changes/archive/*` out of area docs.
-- For recurring risks, keep a representative case and expected result beside the rule and link relevant tests. On regression, preserve the agreed expectation and note the actual behavior separately.
+- Merge only verified product rules still in effect. Leave unimplemented changes in the feature spec. Link governing ADRs for rationale. Omit implementation details, logs, change history and links to `docs/specs/changes/archive/*`.
+- For recurring risks, keep a representative case and expected result beside the rule and link relevant tests. On regression, preserve the agreed expectation here. Record defects in test results or the active feature.
 - Keep diagrams that mix durable rules with feature-specific details or delivery evidence in the feature archive. Link to an existing diagram that already explains those rules. Move a feature diagram and its editable source together beside the domain document only if the domain needs the diagram, its entire content is verified as current, and it is no longer needed as delivery evidence. Update affected links after the move.
 
 ## Invariants
@@ -77,7 +77,7 @@ On failure it restores the batch. Stop and inspect any reported recovery failure
 
 ## Validation
 
-- Confirm current truth reflects present behavior under the document discipline above.
+- Confirm area docs reflect the rules in force, without temporary defects.
 - Confirm each archived directory is at its expected path, its spec has the final status, and superseded specs link their successor.
 - Use the tool's link checks. Recheck only links affected by later edits.
 - Report archived features, the tool's updated file list and any ADR follow-ups.
