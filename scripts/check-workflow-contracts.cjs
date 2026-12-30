@@ -287,7 +287,8 @@ checkSection(archive, "Current-Truth Document Discipline", [
   /responsibility, not length/i, /split independently changing responsibilities only with user approval/i,
   /each detailed fact has one owner/i,
   /recurring risks[^.]*representative.*expected result[^.]*link.*tests/i,
-  /regression[^.]*agreed expectation[^.]*actual behavior/i,
+  /verified product rules still in effect.*unimplemented changes.*feature spec/i,
+  /regression[^.]*agreed expectation.*defects in test results or the active feature/i,
 ]);
 checkSection("docs/actions/spec-reconcile.md", "Workflow", [], ["feature-archive.md#archive-batch"]);
 forbidPatterns(delivery, [
@@ -361,6 +362,9 @@ requirePatterns(specTemplate, [
   ["visible acceptance even before UI exists", /用户能看到什么、能做什么.*界面尚未实现.*不能只检查返回数据/],
   ["expected and actual evidence", /预期结果[\s\S]*实际检查/],
   ["one final receipt", /最终证据由 feature-done.*Proof Bundle.*引用/],
+]);
+requirePatterns("template/docs/specs/_template/domain.md", [
+  ["effective product rules", /已确认且仍然有效的产品规则.*变更意图留在 spec\.md/],
 ]);
 checkSection("template/docs/specs/_template/domain.md", "关键约束", [
   /反复回归.*代表性.*预期.*测试/,

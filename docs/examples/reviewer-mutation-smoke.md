@@ -63,7 +63,8 @@ only a list of paths retained and confirm that it cannot establish unchanged inp
   finish the archive and propose the split. Apply the split only when authorized. Unclear ownership still needs a decision.
 - Archive a preview change after repeated deduplication failures. For both new and existing area docs,
   check that taking two from A, A, B expects A, B and links the test. If a later change returns A, A,
-  record that gap separately. Keep unrelated examples and check links from the final file locations.
+  report the defect in test results or the active feature. Keep the area doc free of defect reports
+  and unimplemented changes. Preserve unrelated examples and check links from the final file locations.
 
 ## Reopen smoke
 
