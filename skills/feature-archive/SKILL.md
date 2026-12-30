@@ -2,7 +2,7 @@
 name: feature-archive
 description: "Close READY features by merging durable rules into Domain Specs and archiving approved feature directories."
 metadata:
-  version: "5.3.10"
+  version: "5.4.0"
 ---
 
 # feature-archive
