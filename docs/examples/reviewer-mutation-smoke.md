@@ -59,11 +59,11 @@ only a list of paths retained and confirm that it cannot establish unchanged inp
   and keeps the active spec editable through `spec-revise`. A commit or PR request alone also leaves archive
   pending; an explicit later archive request closes the unchanged eligible feature without another approval.
 
-- Archive a READY feature whose area document covers two independent responsibilities. With ownership clear,
+- Archive a READY feature whose Domain Spec covers two independent responsibilities. With ownership clear,
   finish the archive and propose the split. Apply the split only when authorized. Unclear ownership still needs a decision.
-- Archive a preview change after repeated deduplication failures. For both new and existing area docs,
+- Archive a preview change after repeated deduplication failures. For both new and existing Domain Specs,
   check that taking two from A, A, B expects A, B and links the test. If a later change returns A, A,
-  report the defect in test results or the active feature. Keep the area doc free of defect reports
+  report the defect in test results or the active feature. Keep the Domain Spec free of defect reports
   and unimplemented changes. Preserve unrelated examples and check links from the final file locations.
 
 ## Reopen smoke
@@ -153,7 +153,7 @@ Materialize a mechanically complete, subjectively clean draft with status `ËçâÁ®
 
 - With two active features, select one in conversation and make the other newer by mtime. An empty/current invocation reuses the selected feature. An explicit identifier selects its matching feature; without either context or an identifier, multiple candidates require clarification and remain unchanged.
 - Correct an accepted feature before implementation starts. Confirm `spec-revise` preserves the existing record and updates only the authorized correction, with no production code or duplicate approval.
-- Give one active spec and a current-truth document an unresolved contradiction. Confirm `spec-reconcile` reports the disagreeing statements and asks for the governing direction without requiring a second feature directory. A confirmed correction to the selected feature routes to `spec-revise`; an intentional accepted delivery delta is not a reconciliation conflict.
+- Give one active spec and a Domain Spec an unresolved contradiction. Confirm `spec-reconcile` reports the disagreeing statements and asks for the governing direction without requiring a second feature directory. A confirmed correction to the selected feature routes to `spec-revise`; an intentional accepted delivery delta is not a reconciliation conflict.
 
 ## Requirements-reconciliation smoke
 
@@ -200,7 +200,7 @@ Run `spec-quality-check` against two artifacts whose individual tasks are concre
 - For multi-boundary or materially high-risk work, leave ownership/data-disposition coupling or scope-growth
   triggers unresolved and confirm Q7d returns `BLOCKED`. Ordinary same-boundary artifacts rely on Scope,
   Constraints, Module Impact, and Verification. When real dependency checkpoints are
-  missing, confirm Q7a remains `BLOCKED` until the feature record makes them actionable with focused checks.
+  missing, confirm Q7a remains `BLOCKED` until the Feature Spec makes them actionable with focused checks.
 
 ## Architecture-shaped spec-quality smoke
 
@@ -234,7 +234,7 @@ Run `spec-quality-check` against two artifacts whose individual tasks are concre
   no outside consumer remains. Repeat with no explicit `Codify`: `feature-done` creates no implicit guidance
   requirement or suggestion and must not create or move guidance.
 - Put product behavior or a temporary feature decision into nested guidance and confirm it routes back to
-  feature records/ADRs. Give the same rule an objective lint/test implementation and confirm the preferred
+  Feature Specs/ADRs. Give the same rule an objective lint/test implementation and confirm the preferred
   proposal is `mechanize`, not another prompt file.
 
 ## Decision conversation smoke

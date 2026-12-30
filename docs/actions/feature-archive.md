@@ -1,6 +1,6 @@
 ---
 name: feature-archive
-description: "Close READY features by merging durable conclusions into current truth and archiving approved feature directories."
+description: "Close READY features by merging durable rules into Domain Specs and archiving approved feature directories."
 ---
 
 # feature-archive
@@ -20,14 +20,14 @@ that step. A commit, push or PR submission alone leaves archive pending.
 - Feature directory/slug, or an empty argument for a sweep.
 - The candidate's canonical [delivery receipt](feature-done.md#delivery-receipt--proof-bundle-on-disk)
   and lifecycle status (`已实现`, or `已取代`/`已废弃` set by `spec-reconcile`).
-- Related current-truth documents (`docs/specs/<area>.md`), if any.
+- Related Domain Specs (`docs/specs/<area>.md`), if any.
 - Related earlier specs and ADRs in the same product area.
 - Present implementation evidence and later active/successor changes when current truth is pending or the reviewed delivery is no longer the latest change in that area.
 
 ## Outputs
 
-- Updated `docs/specs/<area>.md` when the receipt marks an update pending or delivery changes documented
-  behavior. Use the [domain template](../../template/docs/specs/_template/domain.md) when a durable product rule needs a new area document.
+- Updated Domain Spec (`docs/specs/<area>.md`) when the receipt marks an update pending or delivery changes documented
+  behavior. Use the [template](../../template/docs/specs/_template/domain.md) when a durable rule needs a new Domain Spec.
   Update `docs/specs/index.md` when ownership changes.
 - Each closed feature at `docs/specs/changes/archive/<NNN>-<slug>/`, keeping its unique number and all
   attachments. Its receipt records what was merged and the archive date.
@@ -45,7 +45,7 @@ that step. A commit, push or PR submission alone leaves archive pending.
    Outside Git, verify content and scope against the [reviewed input snapshot](feature-done.md#outside-git).
    If verification fails, leave the record active and return to `feature-done` to rerun delivery before archiving.
    Otherwise reuse the receipt's checks and reviews.
-3. Check each proposed fact against the current implementation, area docs and later changes. Draft the
+3. Check each proposed fact against the current implementation, Domain Specs and later changes. Draft the
    [outputs](#outputs) without applying them. If independent responsibilities remain together after pruning, finish an
    otherwise unambiguous archive and report a nonblocking restructuring proposal. Uncertain fact ownership
    remains a user question. Resolve disputed supersession or conflicts with Accepted ADRs before proceeding.
@@ -60,19 +60,19 @@ using pre-move paths and links. New documents need only an after copy. Include e
 
 Run [the bundled link relocator](../../scripts/relocate-markdown-links.cjs) with
 `--archive <docs-directory> <temporary-directory> <NNN-slug> [<NNN-slug> ...]` before any rename.
-It checks incoming links across `docs/`. Replace area doc links to archived features with
-[current facts](#current-truth-document-discipline). Report frozen ADR links. For other approved link-only
+It checks incoming links across `docs/`. Replace Domain Spec links to archived features with
+[current facts](#domain-spec-maintenance). Report frozen ADR links. For other approved link-only
 updates outside `specs/changes/`, stage identical copies. The tool moves whole directories including untracked files.
 On failure it restores the batch. Stop and inspect any reported recovery failure before retrying.
 
-## Current-Truth Document Discipline
+## Domain Spec Maintenance
 
 - **Replace, don't append**: merging rewrites the sections that changed; superseded statements are deleted, not stacked. The document always reads as a single consistent present tense.
-- **Responsibility boundaries**: organize area documents by responsibility, not length. Split independently changing responsibilities only with user approval. Keep coupled facts together. Each detailed fact has one owner. An existing file may remain a concise overview when useful.
-- **Freshness header**: update `> 最后核对:YYYY-MM-DD` directly below the title on every merge. Keep feature/source identifiers in the archive note, proof bundle or commit message, not in the domain header.
-- Merge only verified product rules still in effect. Leave unimplemented changes in the feature spec. Link governing ADRs for rationale. Omit implementation details, logs, change history and links to `docs/specs/changes/archive/*`.
+- **Responsibility boundaries**: organize Domain Specs by responsibility, not length. Split independently changing responsibilities only with user approval. Keep coupled facts together. Each detailed fact has one owner. An existing file may remain a concise overview when useful.
+- **Freshness header**: update `> 最后核对:YYYY-MM-DD` directly below the title on every merge. Keep feature/source identifiers in the archive note, proof bundle or commit message, not in the Domain Spec header.
+- Merge only verified product rules still in effect. Leave unimplemented changes in the Feature Spec. Link governing ADRs for rationale. Omit implementation details, logs, change history and links to `docs/specs/changes/archive/*`.
 - For recurring risks, keep a representative case and expected result beside the rule and link relevant tests. On regression, preserve the agreed expectation here. Record defects in test results or the active feature.
-- Keep diagrams that mix durable rules with feature-specific details or delivery evidence in the feature archive. Link to an existing diagram that already explains those rules. Move a feature diagram and its editable source together beside the domain document only if the domain needs the diagram, its entire content is verified as current, and it is no longer needed as delivery evidence. Update affected links after the move.
+- Keep diagrams that mix durable rules with feature-specific details or delivery evidence in the feature archive. Link to an existing diagram that already explains those rules. Move a feature diagram and its editable source together beside the Domain Spec only if the domain needs the diagram, its entire content is verified as current, and it is no longer needed as delivery evidence. Update affected links after the move.
 
 ## Invariants
 
@@ -82,7 +82,7 @@ On failure it restores the batch. Stop and inspect any reported recovery failure
 
 ## Validation
 
-- Confirm area docs reflect the rules in force, without temporary defects.
+- Confirm Domain Specs reflect the rules in force, without temporary defects.
 - Confirm each archived directory is at its expected path, its spec has the final status, and superseded specs link their successor.
 - Use the tool's link checks. Recheck only links affected by later edits.
 - Report archived features, the tool's updated file list and any ADR follow-ups.

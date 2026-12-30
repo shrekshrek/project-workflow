@@ -5,7 +5,7 @@
 ## Start here
 
 - Using the workflow: [`Quickstart`](docs/quickstart.md).
-- Writing feature records: [`Feature record guide`](docs/spec-driven.md).
+- Writing Feature Specs: [`Feature Spec guide`](docs/spec-driven.md).
 - Maintaining the rules: [`Actions`](docs/actions/) and [`Reviewers`](docs/reviewers/).
 - Visual overview: [`Workflow diagram`](docs/project-workflow-overview.drawio).
 
@@ -15,7 +15,7 @@ For background, see [`workflow.md`](docs/workflow.md), [`cross-tool-methodology.
 
 Long conversations can bury decisions and project rules can drift. Explain the approach, show results in stages and keep enough [evidence](docs/workflow.md#01-这本手册解决什么) to verify the change. Permission to implement, submit code and close a feature are separate decisions.
 
-Workflow works independently. If an approved Project Blueprint plan exists, feature records reference it rather than copy or silently change it.
+Workflow works independently. If an approved Project Blueprint plan exists, Feature Specs reference it rather than copy or silently change it.
 
 ## Repository layout
 

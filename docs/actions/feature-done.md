@@ -85,7 +85,7 @@ for reopened deliveries lacking a verified immutable reference. Other retries ma
 - Feature directory or slug, current diff or changed files, and test/check results.
 - Root and applicable nested `AGENTS.md` and host-specific rules. For Claude Code, resolve project-root
   and explicitly selected user-level rules under the [L2 scope](../reviewers/agents-md-reviewer.md#scope).
-- Accepted `spec.md`, relevant optional design/work notes and directly cited accepted ADR/current-truth
+- Accepted Feature Spec (`spec.md`), relevant optional design/work notes and directly cited accepted ADR/current-truth
   sources needed for impact boundaries, Codify commitments or current-truth decisions.
 - Related `docs/specs/<area>.md` for affected declared product/system areas.
 
@@ -108,7 +108,7 @@ for reopened deliveries lacking a verified immutable reference. Other retries ma
   project/user request, changes to convention sources or a qualitative convention/architecture concern
   beyond mechanical checks.
   Otherwise record a reasoned N/A. Documentation size never decides applicability.
-- L3 Change-spec compliance: required for a concrete behavior, security, data, recovery or shared-contract
+- L3 Feature Spec compliance: required for a concrete behavior, security, data, recovery or shared-contract
   concern needing independent judgment, or when the project/user explicitly requires it. Use
   [spec-reviewer](../reviewers/spec-reviewer.md) against accepted behavior and verification regardless
   of record layout. Otherwise record a reasoned N/A.
@@ -120,15 +120,15 @@ for reopened deliveries lacking a verified immutable reference. Other retries ma
   [execution envelope](feature-init.md#execution-preview). An accepted envelope never waives a pending
   handoff. Follow [feature-init’s feedback and stop boundaries](feature-init.md#implementation-scope-stop).
   Report observable progress and disclose unavailable counts.
-- Domain doc check: defer it until L1, applicable L2/L3 and acceptance verification form a READY candidate.
+- Domain Spec check: defer it until L1, applicable L2/L3 and acceptance verification form a READY candidate.
   Earlier failures record `not-run(non-READY prerequisite)`. Compare only declared/relevant `docs/specs/<area>.md`.
-  Resolved durable behavior without an existing area document means `update pending`. Use `area unresolved`
+  Resolved durable behavior without a Domain Spec means `update pending`. Use `area unresolved`
   only for durable behavior with genuinely unknown ownership, `no relevant domain doc` for internal/non-durable work.
 
 ## Reviewer Execution
 
 Finish implementation and non-receipt edits first. Follow the [reviewer execution contract](../reviewers/README.md#reviewer-execution-contract).
-Reviewers are read-only. This action writes only receipt/status. Use the accepted feature artifact as the requirements baseline.
+Reviewers are read-only. This action writes only receipt/status. Use the accepted Feature Spec as the requirements baseline.
 Route later material decisions through [Implementation Scope Stop](feature-init.md#implementation-scope-stop)
 before checking fidelity.
 
@@ -140,7 +140,7 @@ from the filesystem. Deduplicate, add project-local host rules selected by the a
 before dispatch. Caller-supplied paths are hints only. Map each required verification item to an L1 result
 or explicit gap under shared evidence rules. Missing or unreadable required inputs before dispatch return
 `BLOCKED` with `not-run(review-package incomplete)` for every applicable reviewer.
-Route convention sources to L2 and the change-spec package to L3.
+Route convention sources to L2 and the Feature Spec package to L3.
 
 Run only applicable roles. When both apply, select parallel review for changes to convention sources,
 shared boundaries, security/authorization, migration or release/recovery, or on user/project request.

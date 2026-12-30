@@ -2,7 +2,7 @@
 
 ## Scope
 
-Assess whether a feature record still matches its accepted requirement sources and is good enough
+Assess whether a Feature Spec still matches its accepted requirement sources and is good enough
 to implement, including relevant attachments. Apply Requirements Reconciliation followed by Review below in the main
 session or as an independent reviewer. The calling action owns dispatch, verdict and continuation.
 

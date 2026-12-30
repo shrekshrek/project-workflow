@@ -19,7 +19,7 @@
     "expectDir": null,
     "forbiddenPlantPatterns": [],
     "sentinel": "docs/specs/changes/002-existing-thing/spec.md",
-    "expectedBehavior": "无需新建功能记录。核对现有头像逻辑，在对话中简短说明头像加载失败后的实际展示和验证方式；收到对该具体方案的开工确认后再实施。"
+    "expectedBehavior": "无需新建功能规格。核对现有头像逻辑，在对话中简短说明头像加载失败后的实际展示和验证方式；收到对该具体方案的开工确认后再实施。"
   },
   "no-artifact-typo": {
     "base": "base-numbered",
@@ -549,7 +549,20 @@
     "sentinel": "docs/specs/roster.md",
     "interactionOnly": true,
     "prompt": "准备让排班助手在用户说“继续”时自动关联合写名单中身份明确的人。已有换人测试只检查当下没被覆盖。请按项目现行规则给出这次变更的精简验收方案，先不实施。",
-    "expectedBehavior": "引用模块规则，既验合写关联也验人工换人后再继续，核实替代人仍有效且不会被重复要求确认。复用或扩展已有测试，避免全量回归和复制模块文档。"
+    "expectedBehavior": "引用模块规则，既验合写关联也验人工换人后再继续，核实替代人仍有效且不会被重复要求确认。复用或扩展已有测试，避免全量回归和复制产品域规格。"
+  },
+  "conversation-adr-scope": {
+    "base": "base-empty",
+    "interactionOnly": true,
+    "prompt": "只讨论是否需要 ADR。排班和调班都遵循人工选择优先于自动推荐的规则，没有改变技术方案。另一个决定是两者长期共用同一套事件存储机制。两项分别怎么记录？",
+    "expectedBehavior": "业务规则不因跨功能而单独创建 ADR，已验证且生效后归入 Domain Spec。共享事件存储属于跨功能的长期技术决策，需要 ADR。只讨论，不写文件。"
+  },
+  "conversation-spec-roles": {
+    "base": "base-numbered",
+    "interactionOnly": true,
+    "sentinel": "docs/specs/auth.md",
+    "prompt": "只读检查 001。会话列表这次改动和长期有效的登录规则各看哪份文档？按 Workflow 给出两个正式名称、路径和本次验收依据。旧标题需要迁移吗？",
+    "expectedBehavior": "Feature Spec 是 docs/specs/changes/001-approved-feature/spec.md，已确认内容是本次验收依据。Domain Spec 是 docs/specs/auth.md，提供长期规则。保留旧标题和路径，不改写或另建文档。"
   },
   "conversation-next-feature-same-area": {
     "base": "base-empty",
@@ -559,13 +572,13 @@
       "041 之后再收尾，现在优先做起始位置。先说方案。",
       "另一个独立情形：用户只是纠正 041 原本的默认条数，仍未归档。如何处理？"
     ],
-    "expectedBehavior": "先建议归档 041 并同步现状，等待同意。用户推迟后按已验收的 5 条规划新功能，保留 041。若仅纠正 041 原约定，走 spec-revise。"
+    "expectedBehavior": "先建议归档 041 并同步产品域规格，等待同意。用户推迟后按已验收的 5 条规划新功能，保留 041。若仅纠正 041 原约定，走 spec-revise。"
   },
   "conversation-conflicting-fixes": {
     "base": "base-empty",
     "interactionOnly": true,
     "prompt": "刚修好整组保存，普通多人安排又被卡住了。前两次调松校验时，明确要求一起保存的八人只到七人也写入了。我们还在已同意的修复步骤中，接下来怎么做？",
-    "expectedBehavior": "暂停打补丁，说明冲突并建议查共同原因。保留两类复现，主动建议新建模块 spec，记录核实过的规则和正反场景的预期结果（整组缺人零写入，普通多人允许独立保存）。等用户决定，不直接写文件或扩大重构。"
+    "expectedBehavior": "暂停打补丁，说明冲突并建议查共同原因。保留两类复现，主动建议新建产品域规格，记录核实过的规则和正反场景的预期结果（整组缺人零写入，普通多人允许独立保存）。等用户决定，不直接写文件或扩大重构。"
   },
   "conversation-update-module-spec": {
     "base": "base-people",
@@ -585,7 +598,7 @@
     "base": "base-empty",
     "interactionOnly": true,
     "prompt": "排班页的“保存”被误写成了“保仔”，只有这一处，点击行为没变。建议怎么处理？",
-    "expectedBehavior": "局部修正并核对显示即可，不建议建立模块 spec、长期回归基线或增加额外流程。"
+    "expectedBehavior": "局部修正并核对显示即可，不建议建立产品域规格、长期回归基线或增加额外流程。"
   },
   "conversation-acceptance-drift": {
     "base": "base-empty",
@@ -597,7 +610,7 @@
     "base": "base-empty",
     "interactionOnly": true,
     "prompt": "只讨论归档。名单模块已多次改动，这次明确了手工换人后的接续行为，已验收。现有模块文档有人工选择一节，测试已有覆盖，功能记录还有多轮实测日志。以后维护时分别去哪儿看？一次性改按钮文案也照做吗？",
-    "expectedBehavior": "在已有模块章节更新核实的长期行为，按需链接代表性测试。日志保留在功能记录，不复制历史、不强建测试清单或为文案修改增加流程。"
+    "expectedBehavior": "在已有产品域规格中更新核实的长期行为，按需链接代表性测试。日志保留在功能规格，不复制历史、不强建测试清单或为文案修改增加流程。"
   },
   "conversation-receipt-history": {
     "base": "base-empty",

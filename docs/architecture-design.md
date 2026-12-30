@@ -36,7 +36,7 @@ Runtime component, module, deployment unit, and tier are distinct concepts. Mult
 
 ## Existing artifact mapping
 
-Record relevant design decisions and acceptance in the feature record. Split a long technical design or
+Record relevant design decisions and acceptance in the Feature Spec. Split a long technical design or
 work list only when it helps reading or handoff; do not precreate a package or copy accepted rules. Keep
 important reasons, sources and unresolved questions. Create an ADR only after an actual decision satisfies
 `ADR_REQUIRED`. Low-level details may be learned during implementation; material discoveries follow the

@@ -1,6 +1,6 @@
 ---
 name: spec-quality-check
-description: "Run the pre-implementation requirements-reconciliation and quality gate for a proposed or accepted feature record. Do not use for a material correction to an accepted contract; use spec-revise first."
+description: "Run the pre-implementation requirements-reconciliation and quality gate for a proposed or accepted Feature Spec. Do not use for a material correction to an accepted contract; use spec-revise first."
 ---
 
 # spec-quality-check
@@ -14,7 +14,7 @@ reviewer dispatch. Drafts can be edited normally. This action does not implement
 
 ## Inputs
 
-Read the feature record, applicable project decisions and attachments that affect the judgment.
+Read the Feature Spec, applicable project decisions and attachments that affect the judgment.
 Supply the exchange or source showing which material effects the user accepted. For a correction,
 include the exact user statement or stable accepted source, the replacement and the rule it supersedes.
 

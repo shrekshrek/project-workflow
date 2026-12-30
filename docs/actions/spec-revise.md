@@ -7,7 +7,7 @@ description: "Revise a materially wrong accepted or delivered-but-unarchived con
 
 ## Use When
 
-- An accepted `spec.md` needs a material correction, including before implementation starts.
+- An accepted Feature Spec (`spec.md`) needs a material correction, including before implementation starts.
 - The user's latest instruction materially changes previously accepted behavior, even if the user does not name this action.
 - A delivered-but-unarchived feature needs to reopen because a material contract, scope, plan, or Verification omission was discovered after `feature-done`.
 - Implementation reveals an important scope change: an undeclared
@@ -76,7 +76,7 @@ to update the verdict and status.
    Ask only for an unresolved important decision or an external write; rejection or a blocking audit leaves
    the worktree unchanged.
 
-When the active spec cites a Blueprint, check whether the revision stays within its agreed feature scope.
+When the active Feature Spec cites a Blueprint, check whether the revision stays within its agreed feature scope.
 A change to project goals, project scope, lasting architecture, data ownership or trust boundaries is an
 upstream Blueprint impact. Keep the local revision record, stop affected work and return the project-level
 decision to Blueprint. Do not silently edit or replace the upstream plan from Workflow.
@@ -91,7 +91,7 @@ For an applicable audit, follow the [reviewer execution contract](../reviewers/R
 - External tracker edits do not revise this feature implicitly. Adopt them only through an explicit draft edit or this action when they change the active contract.
 - Module-boundary changes update affected module notes and future validation expectations.
 - Specific decisions must be traceable to user input, existing project convention, revision record, or an applicable ADR.
-- If the revision changes durable behavior recorded in `docs/specs/<area>.md`, keep the domain document read-only during this in-flight revision and record `current truth update pending` for [`feature-done`](feature-done.md) → [`feature-archive`](feature-archive.md). If it supersedes earlier specs, record a follow-up for [`feature-archive`](feature-archive.md) or [`spec-reconcile`](spec-reconcile.md) to mark and archive them.
+- If the revision changes durable behavior recorded in `docs/specs/<area>.md`, keep the Domain Spec read-only during revision and record `current truth update pending` for [`feature-done`](feature-done.md) → [`feature-archive`](feature-archive.md). If it supersedes earlier specs, record a follow-up for [`feature-archive`](feature-archive.md) or [`spec-reconcile`](spec-reconcile.md) to mark and archive them.
 
 ## Validation
 

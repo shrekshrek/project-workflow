@@ -94,6 +94,12 @@ checkSection(planning, "Implementation Scope Stop", [
   /after each step[^.]*show the result[^.]*evidence.*if work remains[^.]*what comes next[^.]*how you'll check it/i,
   /after closure[^.]*assent[^.]*only[^.]*confirm\w* completion/i,
 ]);
+checkSection(planning, "Readiness and conditional guidance", [
+  /create an ADR only for architecture\/module boundaries, durable cross-feature technical decisions or superseding an ADR/i,
+]);
+checkSection("template/docs/adr/README.md", "什么时候写 ADR", [
+  /改变架构或模块边界.*跨功能的长期技术决策.*取代或直接冲突/,
+]);
 checkSection(planning, "Outputs and validation", [
   /omit skill names and workflow rules unless asked or needed for a decision/i,
 ]);
@@ -105,8 +111,8 @@ checkSection(planning, "Verification", [
   /lower-cost failure stops/i, /costlier expansion/i,
 ], ["README.md#shared-runtime-conventions"]);
 checkSection(planning, "Inputs", [
-  /(?:^|\.)\s*First read relevant current specs and the selected active record\b/i, /conflicts, ask which rule governs before drafting/i,
-  /separate feature.*same area.*READY.*pending.*module spec/i,
+  /(?:^|\.)\s*First read relevant Domain Specs and the selected active Feature Spec\b/i, /conflicts, ask which rule governs before drafting/i,
+  /separate feature.*same area.*READY.*pending.*Domain Spec/i,
   /suggest archiving.*first.*unless the user/i,
   "### Optional Blueprint context", /without a handoff, continue the normal feature flow/i,
   "`manifest.yaml`", "`canonical_files`", "`ready`", "`approved`", "`read_first`", "--handoff",
@@ -119,7 +125,7 @@ requirePatterns(planning, [
   ["direct work does not require a record by shape", /feature name, several files or multiple implementation steps[\s\S]*do not by[\s\S]*themselves require a record/i],
   ["record-need anchors", /No record:[\s\S]*Record:[\s\S]*Volume never decides.*one-line permission change needs a record/i],
   ["optional useful attachment", /Split supporting content[\s\S]*materially helps reading or handoff[\s\S]*explicit\s+request for a separate handoff document qualifies/i],
-  ["single active accepted record", /active feature uses `spec\.md` as its accepted record[\s\S]*Archived directories remain history/i],
+  ["single active accepted record", /active feature uses `spec\.md` as its accepted Feature Spec[\s\S]*Archived directories remain history/i],
   ["step order follows dependencies and risks", /steps?[^.]*dependenc\w+[^.]*risk/i],
   ["each proposal explains the work, impact, check and what the result helps the user judge", /Before each step[^.]*what you will do[^.]*what it affects[^.]*how you will check it[^.]*what result you will show[^.]*what the user can judge from it/i],
   ["initial trial request stays read-only", /initial request is read-only[^.]*trial/i],
@@ -137,8 +143,8 @@ requirePatterns(planning, [
   ["next step needs a user decision", /end the turn[^.]*even when checks pass\.\s+start the (?:proposed )?next step only when the user agrees\b/i],
   ["acknowledgment preserves the pause", /acknowledg(?:ment|ement)[^.]*leaves the work paused/i],
   ["repair convergence handoff", /cycling without converging[^.]*regression[^.]*conflict[\s\S]*shared cause[\s\S]*recommended next[\s\S]*wait for the user's decision/i],
-  ["propose a module spec only as needed", /durable rules[^.]*scattered[^.]*undocumented[^.]*repeatedly broken[^.]*suggest[^.]*verified behavior[^.]*existing module spec.*creat\w+ one if missing/i],
-  ["propose regression examples in the module spec", /recurring risks[^.]*suggest[^.]*add\w* or updat\w*[^.]*regression scenarios[^.]*expected outcomes[^.]*spec\b/i],
+  ["propose a Domain Spec only as needed", /durable rules[^.]*scattered[^.]*undocumented[^.]*repeatedly broken[^.]*suggest[^.]*verified behavior[^.]*existing Domain Spec.*creat\w+ one if missing/i],
+  ["propose regression examples in the Domain Spec", /recurring risks[^.]*suggest[^.]*add\w* or updat\w*[^.]*regression scenarios[^.]*expected outcomes[^.]*spec\b/i],
   ["observable progress and interruption cost", /If exact progress is unavailable, say so up front and explain what stopping would lose[\s\S]*only counts or milestones you can verify/i],
   ["external tracking optional", /External tracking is never a prerequisite/i],
   ["decision closure before drafting", /Normalize accepted material decisions and explicit supersessions before drafting/i],
@@ -181,9 +187,10 @@ checkSection(revision, "Use When", [
   /unchanged[^.]*fix the code/i, /propose[^.]*rerun/i,
 ], ["feature-done.md#reviewer-execution"]);
 checkSection(revision, "Workflow", [
+  /ADR_REQUIRED[^.]*architecture or module boundaries[^.]*durable cross-feature technical decision[^.]*replacement of an existing ADR/i,
   /If a Blueprint handoff is supplied or the active record depends on one, \[verify the current handoff\]/i,
   /before writing\. Pause affected edits if verification fails/i,
-  /When the active spec cites a Blueprint[\s\S]*upstream Blueprint impact[\s\S]*Do not silently edit or replace the upstream plan/i,
+  /When the active Feature Spec cites a Blueprint[\s\S]*upstream Blueprint impact[\s\S]*Do not silently edit or replace the upstream plan/i,
   /do not run[\s\S]*`spec-quality-check` against the stale artifact/i,
   /exact current user[\s\S]*normalized replacement rule[\s\S]*older rule/i,
   /conversation rules[\s\S]*identify what must change[\s\S]*resolve remaining choices[\s\S]*confirm the replacement and its effects/i,
@@ -228,14 +235,15 @@ checkSection(delivery, "Verdict", [
 ], [receipt, "feature-archive.md#closure-authorization"]);
 requirePatterns(delivery, [
   ["terminal endpoint handoff", /stable final snapshot[\s\S]*never repairs[\s\S]*non-READY verdict returns control/i],
-  ["review input separation", /Caller-supplied[\s\S]*hints only[\s\S]*convention sources to L2[\s\S]*change-spec package to L3/i],
+  ["review input separation", /Caller-supplied[\s\S]*hints only[\s\S]*convention sources to L2[\s\S]*Feature Spec package to L3/i],
   ["compact failed history", /explicit rerun of an active `已实现` feature preserves[\s\S]*prior[\s\S]*READY receipt[\s\S]*Ordinary non-READY reruns replace[\s\S]*full Previous Proof Bundles are reserved/i],
   ["record consolidation preflight", /document maintenance[\s\S]*reconstructing competing revisions[\s\S]*`NEEDS WORK`[\s\S]*length alone is not a blocker/i],
   ["retrievable receipt history", /immutable commit\/path[\s\S]*reference contains the receipt[\s\S]*otherwise retain the original/i],
-  ["deferred current truth", /Domain doc check: defer it until L1[\s\S]*form a READY candidate[\s\S]*`not-run\(non-READY prerequisite\)`/i],
+  ["compatible current truth status", /`Current truth`: .*no relevant domain doc \/ aligned \/ update pending \/ area unresolved/],
+  ["deferred current truth", /Domain Spec check: defer it until L1[\s\S]*form a READY candidate[\s\S]*`not-run\(non-READY prerequisite\)`/i],
   ["endpoint-owned checklist boundary", /checklists limited to implementation, review, and check outcomes[\s\S]*archive eligibility[\s\S]*circular checklist item/i],
-  ["delivery artifact baseline", /accepted feature artifact as the requirements baseline/i],
-  ["conditional L3 without coverage waiver", /L3 Change-spec compliance: required for a concrete[\s\S]*Otherwise record a[\s\S]*reasoned N\/A[\s\S]*execute or mechanically check every applicable obligation/i],
+  ["delivery Feature Spec baseline", /accepted Feature Spec as the requirements baseline/i],
+  ["conditional L3 without coverage waiver", /L3 Feature Spec compliance: required for a concrete[\s\S]*Otherwise record a[\s\S]*reasoned N\/A[\s\S]*execute or mechanically check every applicable obligation/i],
   ["single spec delivery receipt", /append the receipt to `spec\.md` only at delivery[\s\S]*single canonical receipt/i],
   ["cost-tier fail-fast", /Start with cheaper checks that can expose the relevant failure[\s\S]*lower-cost failure makes READY impossible[\s\S]*skip unrelated higher-cost checks/i],
   ["final candidate completes required evidence", /final READY candidate must finish all independently executable required checks/i],
@@ -270,7 +278,7 @@ checkSection(archive, "Outputs", [
 ]);
 checkSection(archive, "Workflow", [
   /complete READY receipt.*reviewed state/i, /leave the record active/i, /reuse the receipt's checks and reviews/i,
-  /current implementation, area docs and later changes/i,
+  /current implementation, Domain Specs and later changes/i,
   /outside Git[^.]*content and scope/i, /rerun delivery before archiving/i,
   /finish an otherwise unambiguous archive[^.]*nonblocking restructuring proposal/i,
   /uncertain fact ownership remains a user question/i,
@@ -278,16 +286,16 @@ checkSection(archive, "Workflow", [
 checkSection(archive, "Archive batch", [
   "--archive", "`before/`", "`after/`", /before any rename/i, /restores the batch/i,
   /incoming links.*`docs\/`/i, /frozen ADR/i,
-], ["../../scripts/relocate-markdown-links.cjs", "#current-truth-document-discipline"]);
+], ["../../scripts/relocate-markdown-links.cjs", "#domain-spec-maintenance"]);
 checkSection(archive, "Validation", [
   /tool's link checks/i, /recheck only links affected by later edits/i, /updated file list/i,
   /final status/i, /superseded specs link their successor/i,
 ]);
-checkSection(archive, "Current-Truth Document Discipline", [
+checkSection(archive, "Domain Spec Maintenance", [
   /responsibility, not length/i, /split independently changing responsibilities only with user approval/i,
   /each detailed fact has one owner/i,
   /recurring risks[^.]*representative.*expected result[^.]*link.*tests/i,
-  /verified product rules still in effect.*unimplemented changes.*feature spec/i,
+  /verified product rules still in effect.*unimplemented changes.*Feature Spec/i,
   /regression[^.]*agreed expectation.*defects in test results or the active feature/i,
 ]);
 checkSection("docs/actions/spec-reconcile.md", "Workflow", [], ["feature-archive.md#archive-batch"]);
@@ -299,7 +307,8 @@ forbidPatterns(delivery, [
   ["blanket light review skip or lane upgrade", /L3 remains N\/A|N\/A\(light lane\)|a match is a misclassification/i],
 ]);
 requirePatterns("docs/reviewers/spec-reviewer.md", [
-  ["actual accepted baseline", /accepted observable behavior[\s\S]*feature record[\s\S]*Missing optional files/i],
+  ["Domain Specs are context only", /Domain Specs.*docs\/specs\/<area>\.md.*provide context[\s\S]*Do \*\*not\*\* use them as the L3/],
+  ["actual accepted baseline", /accepted observable behavior[\s\S]*Feature Spec[\s\S]*Missing optional files/i],
 ]);
 
 checkSection("docs/spec-driven.md", "3. 记录结论，不打断对话", ["新会话"], ["actions/feature-init.md#implementation-scope-stop"]);
@@ -348,6 +357,13 @@ forbidPatterns("docs/reviewers/README.md", [
   ["same-run repair delta", /same-run repair-delta/i],
 ]);
 
+requirePatterns("template/AGENTS.md", [
+  ["Feature Spec path", /Feature Spec.*spec\.md/],
+  ["Domain Spec path", /Domain Specs.*docs\/specs\/<area>\.md/],
+]);
+requirePatterns("template/docs/specs/index.md", [
+  ["Domain Spec index", /产品域规格.*Domain Spec/],
+]);
 const specTemplate = "template/docs/specs/changes/_template/spec.md";
 forbidPatterns(specTemplate, [
   ["premature receipt fields", /^## Proof Bundle$|^- Verdict:|^- Reviews:/m],
@@ -356,6 +372,7 @@ forbidPatterns(specTemplate, [
   ["forced decision N/A", /N\/A\(no durable why\/source decision\)/i],
 ]);
 requirePatterns(specTemplate, [
+  ["Feature Spec template", /功能规格/],
   ["unconfirmed behavior stays open", /未约定的后续行为留待核实/],
   ["cite rules without duplicating a decision ledger", /已有规则只引用来源.*不另列决定清单/],
   ["approval stays within scope", /确认体验不等于选定实现.*怎样验收.*别把建议当要求/],
@@ -364,6 +381,7 @@ requirePatterns(specTemplate, [
   ["one final receipt", /最终证据由 feature-done.*Proof Bundle.*引用/],
 ]);
 requirePatterns("template/docs/specs/_template/domain.md", [
+  ["Domain Spec title", /^# \{\{area\}\} — 产品域规格/],
   ["effective product rules", /已确认且仍然有效的产品规则.*变更意图留在 spec\.md/],
 ]);
 checkSection("template/docs/specs/_template/domain.md", "关键约束", [

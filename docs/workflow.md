@@ -70,7 +70,7 @@ AI 协作开发有**三个 Tier 1 工程痛点**,本手册的四个运行阶段�
 │ ─ 存量 spec 冲突/旧 spec 污染 → /spec-reconcile retrofit    │
 │                                                             │
 │   ↳ Module Setup sub-flow(P2 内嵌触发,非独立 phase)        │
-│      ─ 发现模块需要 → 在功能记录中明确边界与接入步骤  │
+│      ─ 发现模块需要 → 在功能规格中明确边界与接入步骤  │
 │      ─ 仅"反常"时加 <module>/AGENTS.md(见 §2.3)             │
 ├─────────────────────────────────────────────────────────────┤
 │ P3: Continuous Maintenance(开发期间常驻)                    │
@@ -149,16 +149,16 @@ AI 协作开发有**三个 Tier 1 工程痛点**,本手册的四个运行阶段�
 | 类别 | 文件 | 回答什么问题 | 时间维度 | 何时存在 |
 |---|---|---|---|---|
 | **A. 约定**(Conventions) | portable core 是 `AGENTS.md`(项目 / tier / 模块嵌套)+ adapter alias;宿主私有 scoped rules 可选 | "我们**现在**怎么工作?"(规则 / 风格 / 最佳实践) | 当前态;AGENTS.md 频率梯度见 [§1.3](#13-agentsmd-的内容标准),Claude 可选规则见 [§1.6](#16-路径级规则claude-rules官方支持) | 项目级必然;tier / 模块级与宿主私有资产可选 |
-| **B. 变更**(Changes) | `docs/specs/changes/<NNN>-<slug>/spec.md` ;交付后移入 `docs/specs/changes/archive/` | "这次 tracked change **做什么 + 怎么做 + 步骤**?" | per-change 生命周期,完成后**物理归档** | `/feature-init` 或当前事实变更需追踪 |
+| **B. 功能规格**(Feature Spec) | `docs/specs/changes/<NNN>-<slug>/spec.md` ;交付后移入 `docs/specs/changes/archive/` | "这次 tracked change **做什么 + 怎么做 + 步骤**?" | per-change 生命周期,完成后**物理归档** | `/feature-init` 或当前事实变更需追踪 |
 | **C. 决策**(ADR) | `docs/adr/NNNN-<title>.md` | "**当时为什么**这么选?+ trade-off?" | Accepted 后正文冻结;取代时只改状态并新建 ADR | 重大架构选择 / spec-revise 满足 `ADR_REQUIRED` / 模块边界变更时(§3.5 / §2.6)|
 | **D. 工具基础设施**(Infra) | `.gitignore` + 项目检查配置 | "工具**运行什么检查**?" | 普通 repo 代码生命周期 | 按项目实际需要维护 |
-| **E. 产品事实**(Domain docs) | `docs/specs/index.md` + 按需 `docs/specs/<area>.md`;变更在 `docs/specs/changes/` | "这个产品/系统域**现在**怎么工作?" | 当前态;`feature-archive` merge 更新 | P0 建索引;area doc 在有当前事实可沉淀时创建 |
+| **E. 产品域规格**(Domain Spec) | `docs/specs/index.md` + 按需 `docs/specs/<area>.md`;变更在 `docs/specs/changes/` | "这个产品/系统域**现在**怎么工作?" | 当前态;`feature-archive` merge 更新 | P0 建索引;有长期规则时创建产品域规格 |
 
 **两轴交叉规则**:
 - 代码组织维度只影响 **A. 约定** 中 AGENTS.md 的嵌套层数(根 / tier / 模块);宿主私有规则只增强对应宿主,不要求跨 adapter 映射
 - B / C / D / E 四类与代码组织维度独立,**不按 tier / 模块嵌套**
 
-**A vs E 分界**(都是"当前态",别混):A 回答**工程上怎么干活**(命令 / 风格 / 边界),E 回答**产品现在长什么样**(IA / 行为 / 契约现状)。工程约定永远进 A,产品域现状进 E;E 按稳定产品责任分区，每条详细事实一个 owner，不按篇幅拆分。E 不存在时,B 类历史 spec 只是审计材料,不是实施基线(见 [spec-driven.md §5](spec-driven.md))。
+**A vs E 分界**(都是"当前态",别混):A 回答**工程上怎么干活**(命令 / 风格 / 边界),E 回答**产品现在长什么样**(IA / 行为 / 契约现状)。工程约定永远进 A,产品规则进 E;E 按稳定产品责任分区，每条详细事实一个 owner，不按篇幅拆分。E 不存在时,B 类历史 spec 只是审计材料,不是实施基线(见 [spec-driven.md §5](spec-driven.md))。
 
 **A–E 生命周期归口**:A 由 `project-init` / `project-personalize` 建立,feature 内随改动更新,客观 drift 才走
 `agents-md-revise`,始终维护当前态不归档;B 由 `feature-init` 按需创建,`feature-done` 判兑现,`feature-archive`
@@ -177,7 +177,7 @@ AI 协作开发有**三个 Tier 1 工程痛点**,本手册的四个运行阶段�
 "想看 feature 设计"          → B(docs/specs/changes/<NNN>-<slug>/;已验证待关闭的仍在活动区，已归档的只当历史读)
 "想看为什么选 X"             → C(docs/adr/NNNN-<X>.md)
 "想看检查 / 工具配置"        → D(项目 lint / test / CI 配置)
-"想看某产品域现在的样子"      → E(docs/specs/<area>.md;没有 E 时可临时读最新 active spec;archive 只作历史证据,不当当前基线)
+"想看某产品域现在的样子"      → E(docs/specs/<area>.md;没有 E 时可临时读最新的活动功能规格;archive 只作历史证据,不当当前基线)
 ```
 
 #### Methodology core vs runtime adapter
@@ -199,7 +199,7 @@ Core docs 只定义"应该发生什么";adapter docs 定义"在某个工具里�
 
 | 子目标 | 含义 | 主要支撑机制 |
 |---|---|---|
-| **解耦开发** | 模块/功能可独立推进,边界清晰 | 功能 spec + 模块化 + 契约先于实现(§8.1) |
+| **解耦开发** | 模块/功能可独立推进,边界清晰 | 功能规格 + 模块化 + 契约先于实现(§8.1) |
 | **规范一致** | 跨模块/跨功能的代码风格/架构/约定不漂移 | AGENTS.md + 阶段检查 / endpoint checks(§6.3) |
 | **方向稳定** | 每个增量不会跑偏,AI 输出始终在 spec 边界内 | 三层 review(§6.4)+ proof bundle 端点验证(§3.3) |
 
@@ -267,7 +267,7 @@ P0 产出物分**两层**(职责严格不重叠):
 ├── AGENTS.md                       # 项目级约定入口,跨工具事实标准
 ├── CLAUDE.md                       # Claude adapter alias:1 行 @AGENTS.md
 ├── docs/
-│   ├── specs/index.md              # current-truth 索引
+│   ├── specs/index.md              # 产品域规格索引
 │   ├── adr/README.md               # ADR 使用说明;模板留在 plugin
 │   └── gotchas.md                  # project-local 已验证工程陷阱 ledger(初始为空)
 │   # docs/specs/changes/<NNN>-<slug>/ 由 /feature-init 按需创建;
@@ -465,7 +465,7 @@ scoped rule，新建文件场景需以当前官方行为实测。`project-init` 
 
 ### 1.8 ADR 目录初始化
 
-架构决策记录(Architecture Decision Records,Michael Nygard 模板)。需要长期留存的重要架构选择写入 ADR，功能记录引用对应决策。
+架构决策记录(Architecture Decision Records,Michael Nygard 模板)。需要长期留存的重要架构选择写入 ADR，功能规格引用对应决策。
 
 ```
 docs/adr/
@@ -475,7 +475,7 @@ docs/adr/
 
 **Plugin 内模板**(基于 Michael Nygard 简化,Context / Decision / Consequences 三节;项目目录不保留空模板):见 [`template/docs/adr/0000-template.md`](../template/docs/adr/0000-template.md)。
 
-**ADR 与其他文档的关系**:5 类文档(A 约定 / B 任务 / C 决策 / D 基础设施 / E 产品事实)总框架见 [§0.3 文档职责 5 类](#03-概念区分钉死再读后续)。ADR 是 C 类，保存长期架构决策的理由；与 AGENTS.md(A 类规则)/ spec.md(B 类需求与必要方案)/ current truth(E 类现状)按用途分工，通过引用衔接。
+**ADR 与其他文档的关系**:5 类文档(A 约定 / B 功能规格 / C 决策 / D 基础设施 / E 产品域规格)总框架见 [§0.3 文档职责 5 类](#03-概念区分钉死再读后续)。ADR 是 C 类，保存长期架构决策的理由；与 AGENTS.md(A 类规则)/ spec.md(B 类需求与必要方案)/ current truth(E 类现状)按用途分工，通过引用衔接。
 
 > **典型分工例**:"项目用 SQLAlchemy 2.0" 这条规则进 AGENTS.md(A 类);**为什么** 选 SQLAlchemy 2.0 over Tortoise / Prisma 进 ADR(C 类);某 feature 怎么用 SQLAlchemy 2.0 写 query 记录在 spec.md(B 类)，确有阅读或交接需要时再拆出附件。
 
@@ -535,9 +535,9 @@ P0 写入前，每个项目特定的命令、路径、名称、端口、归属�
 当 feature 需要新的长期责任边界，或现有边界已无法清楚承载该责任时，在 P2 规划中展开 module
 sub-flow。仅新增文件、调整模块内部结构或普通移动/重命名不单独展开。
 
-### 2.2 产出物(写入现有功能记录,按需展开)
+### 2.2 产出物(写入现有功能规格,按需展开)
 
-不创建额外 module 文档：在现有功能记录中明确可见范围、责任、契约、与现有模块的关系及必要的
+不创建额外 module 文档：在现有功能规格中明确可见范围、责任、契约、与现有模块的关系及必要的
 建立与接入步骤。已有设计/任务附件有用时继续引用。只有 §2.3 的持久父级例外成立时才创建模块级 guidance。
 
 ### 2.3 "反常"判定:何时该写模块 AGENTS.md
@@ -573,7 +573,7 @@ sub-flow。仅新增文件、调整模块内部结构或普通移动/重命名�
 ### 3.0 P2 流程全景(skill 视角)
 
 沟通问题 → 必要时调查/试验 → 确认方案和验收 → 实现并验证。
-实现中的重要新发现会回到沟通，不要求事先发现全部任务。简单改动可以省去功能记录；需要追踪时默认一份 spec，已有记录优先复用。
+实现中的重要新发现会回到沟通，不要求事先发现全部任务。简单改动可以省去功能规格；需要追踪时默认一份 spec，已有记录优先复用。
 
 ### 3.1 规划阶段
 
@@ -631,7 +631,7 @@ PR / 发布   人审与发布级自动化     CI / release checks
 
 ### 4.3 端点 review:每个 feature 完成时
 
-端点使用 AGENTS.md 做 L2、change spec 做 L3，并把有效证据写入 Proof Bundle；精确调度和 verdict
+端点使用 AGENTS.md 做 L2、已确认的功能规格做 L3，并把有效证据写入 Proof Bundle；精确调度和 verdict
 只由 [`feature-done`](actions/feature-done.md) 定义。发现 convention drift 时转入 [§5](#5-p4drift-refresh主动修正)。
 
 ### 4.4 backlog 与讨论(走平台,不进 repo 文件)
@@ -656,7 +656,7 @@ PR / 发布   人审与发布级自动化     CI / release checks
 ## 5. P4:Drift Refresh(主动修正)
 
 P4 只修 root/nested AGENTS.md，以及用户明确纳入本次修订的宿主私有约定。ADR 由新 ADR 取代，
-feature artifact 走自身生命周期，spec/代码偏差由端点处理；不要借 drift refresh 改写其他职责层。
+Feature Spec 走自身生命周期，spec/代码偏差由端点处理；不要借 drift refresh 改写其他职责层。
 
 ### 5.0 三层 AGENTS.md 的更新频率梯度
 
@@ -705,7 +705,7 @@ feature artifact 走自身生命周期，spec/代码偏差由端点处理；不�
 <a id="60-每条原则的两侧组成读-6164-前必读"></a>
 ### 6.0 每条原则的两侧组成(读 §6.1-6.4 前必读)
 
-> **术语提示**:本节用"**蓝图侧 / 纪律侧**"区分**谁来支撑**(工具 vs 人);§6.4 的 **L1/L2/L3** 是另一回事(review 分层 —— 机械验证 / 项目约定 / 功能规约)。不要混。
+> **术语提示**:本节用"**蓝图侧 / 纪律侧**"区分**谁来支撑**(工具 vs 人);§6.4 的 **L1/L2/L3** 是另一回事(review 分层 —— 机械验证 / 项目约定 / 功能规格)。不要混。
 
 每条原则都由两侧共同支撑,**缺一不可**:
 
@@ -716,7 +716,7 @@ feature artifact 走自身生命周期，spec/代码偏差由端点处理；不�
 
 | 原则 | 蓝图侧提供 | 纪律侧实践 | 主要依赖 |
 |---|---|---|---|
-| **6.1** 共识与验证 | 沟通、按需试验与功能记录 | 保留确认的例子和实际证据 | 工具与用户共同完成 |
+| **6.1** 共识与验证 | 沟通、按需试验与功能规格 | 保留确认的例子和实际证据 | 工具与用户共同完成 |
 | **6.2** Context budget | AGENTS.md 预算纪律 + 可选检查 | 在长会话中主动收敛上下文、一会话聚焦一项任务 | 主要依赖使用纪律 |
 | **6.3** Environment-enforced | 阶段验证与交付 L1 | 维护真实命令、处理检查结果 | 项目工具与工作流共同完成 |
 | **6.4** 三层验证错位 | delivery receipt workflow + adapter reviewer + reviewer context 注入 | 不跳过端点 review,处理 finding | 工具与用户共同闭环 |
@@ -729,7 +729,7 @@ feature artifact 走自身生命周期，spec/代码偏差由端点处理；不�
 
 记录保存已确认行为和有用证据，使实施与交付有依据。默认一份简短 spec，不把文件数量、固定章节或一次试验成功当成理解充分。实施中继续学习，重要变化先沟通再修订，普通细节不打断。
 
-这一原则借鉴 [BDD 的具体例子](https://cucumber.io/docs/bdd/) 和 [Shape Up 的按需结构](https://basecamp.com/shapeup/4.1-appendix-02)。详细执行规则只有 [feature-init](actions/feature-init.md) 一个所有者；写法见 [功能记录指南](spec-driven.md)。
+这一原则借鉴 [BDD 的具体例子](https://cucumber.io/docs/bdd/) 和 [Shape Up 的按需结构](https://basecamp.com/shapeup/4.1-appendix-02)。详细执行规则只有 [feature-init](actions/feature-init.md) 一个所有者；写法见 [功能规格指南](spec-driven.md)。
 
 ---
 
@@ -818,14 +818,14 @@ LLM 的 attention 是 quadratic 或 sub-linear cost over context length。当 co
 |---|---|---|---|
 | **L1** 机械验证 | 功能验收中的可执行检查 + 适用项目命令 | 必要的可执行检查通过了吗? | 检查失败或验证缺失 |
 | **L2** 项目约定 | `AGENTS.md` + 路径级项目规则(Claude adapter 为 `.claude/rules/`) | 长得像这个项目吗? | 风格/结构错 |
-| **L3** 功能规约 | 已接受的功能记录  | 做了说要做的事吗? | 行为/范围错 |
+| **L3** 功能规格 | 已确认的功能规格  | 做了说要做的事吗? | 行为/范围错 |
 
 机械检查结果供适用的 L2/L3 消费，不能替代尚需判断的约定或契约问题。分工帮助限定审查范围，
 避免重复执行检查，并让修复指向明确依据。
 
 #### 怎么用
 
-L1 在阶段和端点都跑机械检查;L2 与 L3 由 reviewer 在端点执行,分别以 AGENTS.md 和已接受的功能记录为规则源。
+L1 在阶段和端点都跑机械检查;L2 与 L3 由 reviewer 在端点执行,分别以 AGENTS.md 和已确认的功能规格为规则源。
 `feature-done` 是唯一端点组合点:必要 L1 之后,实际风险和项目要求决定独立 L2/L3 的适用性与调度。精确授权、
 调度、fallback、证据、漂移、去重及复审规则只见 [`feature-done`](actions/feature-done.md)、
 [`agents-md-reviewer`](reviewers/agents-md-reviewer.md) 和 [`spec-reviewer`](reviewers/spec-reviewer.md)。
@@ -902,7 +902,7 @@ P0-P4 不绑定语言或框架。项目个性化时从仓库事实识别 formatt
 **为什么**:依赖方看到不完整契约时容易自行补全并形成跨层漂移。先把 API/schema/event/fixture 的边界写清并可验证,各 tier 才能基于同一事实实施。
 
 **怎么用**:
-- 功能记录中的实施步骤按依赖或可独立验证的阶段排列，不默认某个 tier 先行
+- 功能规格中的实施步骤按依赖或可独立验证的阶段排列，不默认某个 tier 先行
 - API 已存在时,前端基于可访问的 schema/swagger 和真实或契约 fixture 实施
 - API 尚未实现时,先冻结可测试的 contract/fixture;后端、前端可顺序执行,也可各自基于同一契约推进
 - 纯前端、纯后端或不跨 tier 的改动不套用本战术
@@ -915,11 +915,11 @@ P0-P4 不绑定语言或框架。项目个性化时从仓库事实识别 formatt
 
 | 场景 | 建议偏离方式 |
 |---|---|
-| tiny/local、低风险且未改变已声明 current truth | 省去功能记录，按已同意的方案实施并跑相关检查 |
+| tiny/local、低风险且未改变已声明 current truth | 省去功能规格，按已同意的方案实施并跑相关检查 |
 | 探索性 spike | worktree + vibe coding;只有留下持久架构/跨功能技术决定时才补 ADR |
 | 紧急生产 hotfix | 按项目的应急授权和流程修复，事后补 spec、测试和遗留事项 |
 | 架构变更 | 按 `feature-init` 判断文档需要；只有命中 `ADR_REQUIRED` 才写 ADR，隔离方式按仓库与风险选择 |
-| 低风险文档编辑 | 不建 feature artifact，检查 diff 与本地 links；语义变更仍按实际文档需要分流 |
+| 低风险文档编辑 | 不建 Feature Spec，检查 diff 与本地 links；语义变更仍按实际文档需要分流 |
 | 别人代码的小修 | 遵守对方风格,不强加本手册 |
 | 玩具 / 一次性脚本 | 跳过整个 P0 工程化,直接 vibe coding |
 
@@ -1020,6 +1020,6 @@ P0-P4 不绑定语言或框架。项目个性化时从仓库事实识别 formatt
 
 ### 内部交叉
 
-- [`spec-driven.md`](spec-driven.md) — 功能记录与验证实践指南
+- [`spec-driven.md`](spec-driven.md) — 功能规格与验证实践指南
 - [`tooling.md`](tooling.md) — 各 AI 工具横向比较
 - [`actions/agents-md-revise.md`](actions/agents-md-revise.md) — P4 主动 refresh action contract;宿主执行细节见技能入口

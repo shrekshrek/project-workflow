@@ -1,6 +1,6 @@
-# 功能记录与验证实践指南
+# 功能规格与验证实践指南
 
-本指南说明怎样写、使用和维护功能记录；何时使用、需要什么授权、怎样检查，以 [actions](actions/README.md) 为准。
+功能规格（Feature Spec）描述本次变更，产品域规格（Domain Spec）记录当前有效的规则。使用条件、授权和检查以 [actions](actions/README.md) 为准。
 
 ## 1. 先理解问题
 
@@ -22,9 +22,9 @@ docs/specs/changes/<NNN>-<slug>/spec.md
 
 内容只需让下一个读者知道：做什么、为什么这样做、怎样算对、实际验证如何。默认章节沿用模板，无内容则省略，业务细分放在下一级；结构例外遵循 [feature-init 的记录规则](actions/feature-init.md#record-and-authorization)，不凑字数、表格或测试数量。短实施清单也可以直接写在 spec 中，不强迫拆到另一份文件。
 
-已有产品文档就引用，只说明本次差异。独立设计或任务文件仍有用就继续用；确实有助于阅读、交接或独立使用时再拆文件，验收规则只保留一份，其他位置引用。测试代码进入项目原有测试目录，spec 引用它。长试验脚本/结果仅在复现需要时另存，敏感数据不得写入公共记录。
+已有产品域规格就引用，只说明本次差异。独立设计或任务文件仍有用就继续用；确实有助于阅读、交接或独立使用时再拆文件，验收规则只保留一份，其他位置引用。测试代码进入项目原有测试目录，spec 引用它。长试验脚本/结果仅在复现需要时另存，敏感数据不得写入公共记录。
 
-可读的单文件例子见 [feature record](examples/feature-record.md)。它是合成例子，不是每个项目都要复制的格式。
+可读的单文件例子见 [Feature Spec](examples/feature-record.md)。它是合成例子，不是每个项目都要复制的格式。
 
 ## 3. 记录结论，不打断对话
 
@@ -32,7 +32,7 @@ docs/specs/changes/<NNN>-<slug>/spec.md
 
 保留确认的决定及必要理由、明确否定、替换了哪些旧规则、未决问题和授权范围。外部解释、冲突取舍等重要决定附来源，普通需求不再复制一份来源表。不要复制整段聊天和日志，也不要压缩掉“不允许”“尚未决定”等关键信息。
 
-新会话先看已定结论和剩余工作，按需核对来源，再按[交接规则](actions/feature-init.md#implementation-scope-stop)继续。用户主动修订时，可以简短核对新决定和影响。项目约定统一放在 `AGENTS.md`，功能记录不重复。
+新会话先看已定结论和剩余工作，按需核对来源，再按[交接规则](actions/feature-init.md#implementation-scope-stop)继续。用户主动修订时，可以简短核对新决定和影响。项目约定统一放在 `AGENTS.md`，功能规格不重复。
 
 ## 4. 用具体例子验收
 
@@ -58,11 +58,11 @@ docs/specs/changes/<NNN>-<slug>/spec.md
 
 草稿用于讨论；已确认的行为指导实施；已实现说明当时交付验证通过。状态不等于用户授权，也不意味着记录永远代表现状。
 
-活动且未归档的记录出现重要新发现时，先解释影响和建议、取得必要决定，然后通过 [spec-revise](actions/spec-revise.md) 局部更新并继续。普通任务细化不需要新 feature、重新访谈或全套重审。只修实现错误时保持原验收，复验受影响部分。已归档功能的后续变化新建功能记录（successor feature），不改写历史正文。
+活动且未归档的记录出现重要新发现时，先解释影响和建议、取得必要决定，然后通过 [spec-revise](actions/spec-revise.md) 局部更新并继续。普通任务细化不需要新 feature、重新访谈或全套重审。只修实现错误时保持原验收，复验受影响部分。已归档功能的后续变化新建功能规格（successor feature），不改写历史正文。
 
-最终结果由 feature-done 追加到活动记录 `spec.md` 的 `## Proof Bundle`。这份交付记录供后续归档使用，创建功能时不预填空字段。详细日志留在测试输出或适当证据位置，正文只留结果与引用。
+最终结果由 feature-done 追加到活动功能规格 `spec.md` 的 `## Proof Bundle`。这份交付记录供后续归档使用，创建功能时不预填空字段。详细日志留在测试输出或适当证据位置，正文只留结果与引用。
 
-[feature-archive](actions/feature-archive.md) 负责在 READY 后将仍然有效的产品行为更新到 `docs/specs/<area>.md`，再移动整个变更目录到 `docs/specs/changes/archive/`。产品文档反映现状，归档保存历史，日常查找排除归档。拆出的功能不必先建外部任务，也不需要额外索引或台账。
+[feature-archive](actions/feature-archive.md) 负责在 READY 后将仍然有效的产品行为更新到 `docs/specs/<area>.md`，再移动整个变更目录到 `docs/specs/changes/archive/`。产品域规格反映现状，归档保存历史，日常查找排除归档。拆出的功能不必先建外部任务，也不需要额外索引或台账。
 
 改变架构或模块边界、形成多个功能长期共用的技术决定，或替换已有 ADR 时，才需要 ADR。不要把每次小修订都变成一份决策文档。仅在存在实际矛盾时用 [spec-reconcile](actions/spec-reconcile.md)，不按文档年龄批量整理。
 

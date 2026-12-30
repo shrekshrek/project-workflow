@@ -116,7 +116,7 @@ Document-writing cases must not proceed into implementation. A conversation that
 statically, interrupted, or could not run on a host is **not executed**, never PASS.
 
 Record actual host/model, inputs, transcript/tool-trace locations and each case's result in the linked
-change record; keep transcripts separate rather than copying logs into the spec. Run the affected shared
+Feature Spec; keep transcripts separate rather than copying logs into the spec. Run the affected shared
 behavior on both supported hosts before claiming parity. The deterministic fixture validator and
 `--grade` do not establish conversation behavior: interaction-only grading must still refuse a file-only
 PASS. Preserve authorization, no-clobber, numbering, symlink, rollback and lifecycle-link regressions.

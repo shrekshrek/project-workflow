@@ -86,6 +86,11 @@ const activeSources = [
 
 for (const file of activeSources.filter((entry) => /\.(md|js|json)$/.test(entry))) {
   const content = fs.readFileSync(file, "utf8");
+  // Existing delivery receipts use "no relevant domain doc" as a status value.
+  const prose = content.replaceAll("no relevant domain doc", "");
+  if (/\b(?:(?:module|change) specs?|(?:area|domain) doc(?:ument)?s?|feature (?:record|artifact)s?)\b/i.test(prose)) {
+    problems.push(`${relative(file)}: use Feature Spec or Domain Spec`);
+  }
   if (/\bglobs\b/i.test(content)) {
     problems.push(`${relative(file)}: historical rule scope key remains in active source`);
   }

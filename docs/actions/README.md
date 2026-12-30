@@ -13,8 +13,8 @@ Define each rule once in its action or the shared conventions. Reviewers own ass
 | [`feature-init`](feature-init.md) | Discovery, record need, authorization, context, scope stops and minimum evidence. |
 | [`spec-quality-check`](spec-quality-check.md) | Reconcile requirements both ways and assess readiness. Route pending corrections to `spec-revise` before review. |
 | [`spec-revise`](spec-revise.md) | Correct or reopen accepted contracts and synchronize scope changes. Reuse `feature-init` viability rules only for changed boundaries. |
-| [`feature-done`](feature-done.md) | Compare actual changes with the accepted record, aggregate L1/L2/L3 on one snapshot, decide current-truth impact and issue the receipt. |
-| [`feature-archive`](feature-archive.md) | Require a complete current READY receipt, merge current truth and close the lifecycle. |
+| [`feature-done`](feature-done.md) | Compare changes with the accepted Feature Spec, aggregate L1/L2/L3 on one snapshot, decide current-truth impact and issue the receipt. |
+| [`feature-archive`](feature-archive.md) | Require a complete current READY receipt, update Domain Specs and close the lifecycle. |
 | [`spec-reconcile`](spec-reconcile.md) | Repair conflicts within one area using `feature-archive` move and current-truth rules. |
 | [`agents-md-revise`](agents-md-revise.md) | Maintain root, tier and module guidance as conventions drift. Feature actions only select or verify placement. |
 

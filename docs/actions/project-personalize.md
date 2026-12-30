@@ -75,7 +75,7 @@ For each applicable explorer, researcher or auditor, follow the [reviewer execut
 - Resolve deferred commands and paths when evidence exists. Adopt test layers, coverage gates, release suites and other policies only from repository evidence or user decisions.
 - Keep an existing matrix only with its observed command and purpose. Add a new one only when the user explicitly selects it for interacting risks or a release/compliance contract.
 - When the selected host uses path-scoped convention files, their path patterns must match existing or intentionally planned paths. Do not translate one host's private files into another host's runtime format unless the user explicitly requests a migration.
-- Historical feature specs are not rewritten.
+- Historical Feature Specs are not rewritten.
 - Hand off the aligned target for direct work or `feature-init`.
 
 ## Validation

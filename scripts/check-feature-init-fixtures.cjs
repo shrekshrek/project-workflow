@@ -114,7 +114,7 @@ function gradeScenario(name, config, runDir) {
         problems.push(`${name}: expected ${JSON.stringify(expectedFiles)}, found ${JSON.stringify(files)}`);
       }
     } else if (!files.includes("spec.md")) {
-      problems.push(`${name}: expected the canonical feature record`);
+      problems.push(`${name}: expected the canonical Feature Spec`);
     }
 
     const outsideRecord = (entry) => entry[1] !== config.expectDir && !entry[1].startsWith(`${config.expectDir}${path.sep}`);
@@ -192,6 +192,8 @@ function validateFixtures() {
     "conversation-record-preflight",
     "conversation-receipt-history",
     "conversation-preserve-selection",
+    "conversation-adr-scope",
+    "conversation-spec-roles",
     "conversation-next-feature-same-area",
     "conversation-conflicting-fixes",
     "conversation-update-module-spec",

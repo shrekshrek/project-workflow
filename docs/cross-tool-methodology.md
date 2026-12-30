@@ -31,7 +31,7 @@ project-workflow 分两层:
 2. **按记录需要选择工作方式**
    是否创建、复用或省略记录由 [`feature-init`](actions/feature-init.md) 判断；无论是否写记录，都按已同意的方案和适用的 `AGENTS.md` 实施、验证，复用已有 feature 时沿用其接受规则与生命周期。
 
-3. **默认一份功能记录**
+3. **默认一份功能规格（Feature Spec）**
    需要追踪时只创建 `docs/specs/changes/<NNN>-<slug>/spec.md`；可复用已有记录，长内容确有用途才拆出。不按文档套餐分类。
 
 4. **实施依据先澄清**
@@ -56,7 +56,7 @@ project-workflow 分两层:
    默认跨工具 action 是 `project-init` / `project-personalize` / `feature-init` / `spec-quality-check` / `spec-revise` / `feature-done` / `feature-archive` / `spec-reconcile` / `agents-md-revise`。`feature-init` 把记录需要与 PREVIEW/APPLY 写入授权分开;显式 feature 路由评估触发只读 PREVIEW,普通讨论、诊断和检查不触发。`feature-done` 内聚交付门禁和 receipt,不再设独立 helper 命令;其复查与证据规则由 canonical action 定义。
 
 11. **`已实现` 不等于"仍是产品现状"**
-   交付后的生命周期语义是跨工具的:`docs/specs/changes/` 活动区保留进行中及已验证待关闭的变更；确认关闭后，整目录归档到 `docs/specs/changes/archive/`(检索现状时排除);被取代的 change 标 `已取代` / `已废弃`;current truth(`docs/specs/<area>.md`)是产品域现状的唯一权威。任何 adapter 在长周期产品域取 context 时,应优先读 current truth,不把 archive 内容当有效基线。
+   交付后的生命周期语义是跨工具的:`docs/specs/changes/` 活动区保留进行中及已验证待关闭的变更；确认关闭后，整目录归档到 `docs/specs/changes/archive/`(检索现状时排除);被取代的 change 标 `已取代` / `已废弃`;产品域规格（Domain Spec，`docs/specs/<area>.md`）是现行规则的唯一权威。各端优先读取产品域规格，归档仅供追溯。
 
 12. **Blueprint handoff 是可选的上游输入**
    `project-workflow` 可以独立运行。目标项目若提供已批准的 Blueprint handoff，feature actions 可读取其 `read_first`、slice、decision 和 contract 引用，并在当前 spec 中保持可追溯；Blueprint 默认位于目标项目的 `docs/blueprint/`，但以 handoff 和 `manifest.yaml` 的实际引用为准。没有 handoff 时按现有 feature 规则工作。未批准、过期或无法解析的 handoff 不能成为实现依据。若 feature 发现项目目标、范围、长期架构、数据所有权或安全边界需要改变，应暂停受影响工作并回到 Blueprint 修订；Workflow 不静默改写上游规划。
